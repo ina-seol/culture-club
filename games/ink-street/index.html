@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>잉크 골목 산책</title>
+<meta name="description" content="3·4학년 영어 대화 복습: 이웃과 영어로 이야기하며 아침부터 밤까지 골목을 걸어요">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="card" id="game">
+    <div id="stage"></div>
+
+    <div class="hud" id="hud" hidden>
+      <ol class="lamps" id="lamps" aria-label="켠 등불"></ol>
+      <div class="tools">
+        <button class="tool" id="btnSay" type="button" title="다시 듣기 (R)" aria-label="다시 듣기"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9q2 3 0 6M18 7q4 5 0 10"/></svg></button>
+        <button class="tool" id="btnMusic" type="button" title="배경음악 (M)" aria-label="배경음악 켜고 끄기"><svg viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><ellipse cx="6.5" cy="17.6" rx="2.6" ry="2"/><ellipse cx="16.5" cy="15.6" rx="2.6" ry="2"/></svg></button>
+        <button class="tool" id="btnHome" type="button" title="처음으로 (Esc)" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10 19v-5h4v5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="bubble npc" id="npcBubble" hidden>
+      <p class="en" id="npcEn"></p>
+      <p class="ko" id="npcKo"></p>
+    </div>
+    <div class="bubble me" id="meBubble" hidden><p id="meText"></p></div>
+
+    <div class="panel" id="title">
+      <h1>잉크 골목 산책</h1>
+      <p class="sub">이웃과 영어로 이야기하며 아침부터 밤까지 골목을 걸어요</p>
+      <div class="grades" role="radiogroup" aria-label="학년">
+        <button type="button" role="radio" data-grade="3">3학년</button>
+        <button type="button" role="radio" data-grade="4">4학년</button>
+      </div>
+      <div class="lessons" id="lessons" aria-label="단원"></div>
+      <div class="row">
+        <button type="button" class="link" id="allLessons">모두 고르기</button>
+        <span class="count" id="pickCount"></span>
+        <button type="button" class="go" id="start">산책 시작</button>
+      </div>
+    </div>
+
+    <div class="panel result" id="result" hidden>
+      <h2 id="resTitle"></h2>
+      <p class="sub" id="resSub"></p>
+      <div class="row">
+        <button type="button" class="link" id="again">단원 다시 고르기</button>
+        <button type="button" class="go" id="replay">한 번 더 걷기</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tray" id="tray" aria-live="polite">
+    <p class="prompt" id="prompt">대답을 고르면 이웃이 반응하고, 집 앞 등불이 켜져요.</p>
+    <div class="choices" id="choices"></div>
+    <ul class="review" id="review" hidden></ul>
+  </section>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

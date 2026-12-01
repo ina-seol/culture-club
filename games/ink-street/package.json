@@ -1,0 +1,17 @@
+{
+  "name": "ink-street",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "잉크 골목 산책 — 3·4학년 영어 대화 복습 게임 (line-art SVG)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node tools/inline.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9"
+  }
+}

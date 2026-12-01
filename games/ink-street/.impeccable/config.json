@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "ink-street/src/style.css"
+        ],
+        "createdAt": "2026-12-01T02:28:57.373Z",
+        "reason": "Claude: flagged line 53 is the speech-bubble tail (border-right/bottom on a rotated square), not a side accent"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "ink-street/src/style.css"
+        ],
+        "createdAt": "2026-12-01T02:28:57.571Z",
+        "reason": "Claude: glow marks a lit lantern in the HUD, literal light in a night scene"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "ink-street/src/style.css"
+        ],
+        "createdAt": "2026-12-01T02:28:57.750Z",
+        "reason": "Claude: warm paper and page colours come from the line-art-animation style spec (references/style.md)"
+      }
+    ]
+  }
+}
