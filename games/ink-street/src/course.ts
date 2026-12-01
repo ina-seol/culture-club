@@ -9,6 +9,8 @@ export interface Thing {
   kind: Kind; x0: number; x1: number; h: number; g: SVGGElement;
   /** 부딪힌 뒤에는 다시 넘어지지 않게 */
   done: boolean; t: number; vx: number;
+  /** 이 장애물이 놓인 길의 시작(앞 이웃 자리). 아이가 이 길에 들어와야 공이 굴러옵니다 */
+  seg0: number;
   /** 상자 계단: 칸마다 높이 */
   steps?: { x0: number; x1: number; top: number }[];
   parts?: Record<string, SVGElement>;
@@ -31,7 +33,7 @@ function crateAt(g: Element, x0: number, y1: number, s: number) {
 function make(kind: Kind, x: number, layer: Element): Thing {
   const G = GROUND_OF.v;
   const g = el('g', { class: 'ob' }, layer);
-  const t: Thing = { kind, x0: x, x1: x, h: 0, g, done: false, t: 0, vx: 0 };
+  const t: Thing = { kind, x0: x, x1: x, h: 0, g, done: false, t: 0, vx: 0, seg0: 0 };
   if (kind === 'puddle') {
     t.x1 = x + 120;
     el('path', { d: `M${x} ${G + 8} Q${x + 60} ${G - 6} ${x + 120} ${G + 8} Q${x + 60} ${G + 24} ${x} ${G + 8}Z`, fill: '#9cc4dc', stroke: 'currentColor', 'stroke-width': SP }, g);
@@ -85,6 +87,7 @@ export function buildCourse(layer: Element, segs: [number, number][], seed: numb
     while (x < b - 360 && n < (i === 0 ? 1 : 3)) {
       const kind = i === 0 ? 'puddle' : kinds[Math.floor(r(0, kinds.length))];
       const t = make(kind, x, layer);
+      t.seg0 = a;
       things.push(t);
       const mid = (t.x0 + t.x1) / 2;
       if (kind === 'crate' || kind === 'crates') { arc(mid, ground - t.h - 70, kind === 'crates' ? 3 : 2, 40); }
@@ -105,7 +108,7 @@ export function drawCourse(things: Thing[], stars: Star[], dt: number, time: num
     t.g.style.display = on ? '' : 'none';
     if (!on) continue;
     if (t.kind === 'ball') {
-      if (!t.done) t.vx = rolling && t.x0 - kidX < 900 && t.x0 > kidX - 400 ? -150 : 0;
+      if (!t.done) t.vx = rolling && kidX > t.seg0 + 5 && t.x0 - kidX < 900 && t.x0 > kidX - 400 ? -150 : 0;
       if (t.done) t.vx = Math.max(t.vx, 260);
       t.x0 += t.vx * dt; t.x1 = t.x0 + 44;
       t.t += (t.vx * dt) / 22;

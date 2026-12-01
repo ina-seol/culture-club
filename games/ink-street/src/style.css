@@ -34,7 +34,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------------------------------------------------------------- HUD */
 .hud { position: absolute; inset: 1.6cqw 1.8cqw auto; display: flex; justify-content: space-between; align-items: center; pointer-events: none; color: var(--hud, var(--ink)); }
 .tally { display: flex; align-items: center; gap: 1.6cqw; }
-.stars { font: 700 clamp(16px, 2.2cqw, 30px)/1 var(--sans); color: #c9961c; letter-spacing: .02em; }
+.stars { font: 700 clamp(16px, 2.2cqw, 30px)/1 var(--sans); color: #a8790c; letter-spacing: .02em; background: var(--paper); border: 1.5px solid currentColor; border-radius: 999px; padding: .25em .6em; }
 .lamps { display: flex; gap: .55cqw; margin: 0; padding: 0; list-style: none; }
 .lamps li { width: 1.7cqw; height: 2.5cqw; border: 1.5px solid currentColor; border-radius: 45% 45% 40% 40%; opacity: .55; transition: background .4s, opacity .4s, transform .4s; }
 .lamps li.now { opacity: 1; transform: translateY(-2px); }

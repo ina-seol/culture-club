@@ -188,6 +188,8 @@ export class Neighbour {
   }
 }
 
+/** 공중 자세: 한 다리는 앞, 한 다리는 뒤 */
+const AIR_PHASE = 0;
 /** 주인공: 모자 쓴 아이. 달리기(gait run) ↔ 서기, 맞히면 깡충, 틀리면 고개 숙임. */
 export class Kid {
   g: SVGGElement;
@@ -225,6 +227,10 @@ export class Kid {
 
   draw(dt: number, wind: number): number {
     if (!this.air) this.phase += (dt / this.run.period) * this.go;
+    else { // 공중: 다리를 앞뒤로 벌린 자세로 부드럽게 맞춤
+      const tgt = Math.round(this.phase - AIR_PHASE) + AIR_PHASE;
+      this.phase += (tgt - this.phase) * Math.min(1, dt * 14);
+    }
     const g1 = Math.min(1, this.go);
     const moved = this.speed * dt * this.go;
     this.x += moved;
