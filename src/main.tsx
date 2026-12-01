@@ -14,6 +14,9 @@ const initialPrograms:Program[]=DEFAULT_PROGRAMS;
 const pageFromPath=currentPage;
 const lessonFactory:Program={id:'lesson-factory',title:'수업제작소',description:'수업안부터 PPT, 학습지, 플래시카드와 게임까지. 선생님의 수업 준비를 한곳에서.',url:'https://ina-seol.github.io/lesson-factory/'};
 const snowman:Program={id:'snowman',title:'눈사람 날씨 꾸미기',description:'How’s the weather? 눈사람에게 옷을 입히고 나만의 겨울 엽서를 만들어 공유해요.',url:'https://ina-seol.github.io/culture-club/snowman/'};
+const inkStreet:Program={id:'ink-street',title:'잉크 골목 산책',description:'펜으로 그린 골목을 걸으며 이웃과 영어로 대화해요. 대답할 때마다 집 앞 등불이 켜져요. (3·4학년)',url:'https://ina-seol.github.io/culture-club/ink-street/'};
+const wordSquadron:Program={id:'word-squadron',title:'낱말 비행대',description:'뜻과 소리에 맞는 영어 낱말 비행선을 쏘고, 문장을 순서대로 맞혀요. (3·4학년)',url:'https://ina-seol.github.io/culture-club/word-squadron/'};
+const pinned=[snowman,inkStreet,wordSquadron];
 const covers:Record<string,{category:string;alt:string}>={
  'lesson-factory':{category:'교사 수업 제작 도구',alt:'민트색 작은 공장에서 학습지와 플래시카드, 수업 자료를 만드는 파스텔 일러스트'},
  'diary':{category:cloudMode?'나의 기록 · Google 로그인':'나의 기록 · 로컬 저장',alt:'라벤더 일기장과 연필, 머그잔과 웃는 기분 스티커'},
@@ -25,6 +28,8 @@ const covers:Record<string,{category:string;alt:string}>={
 };
 function ProgramCover({id,index}:{id:string;index:number}){
  if(id==='snowman')return <div className="program-visual snowman-cover"><span aria-hidden="true">❄️ ☃️ ❄️</span><strong>How’s the weather?</strong><small>MY WINTER POSTCARD</small></div>;
+ if(id==='ink-street')return <div className="program-visual inkstreet-cover"><span aria-hidden="true">🏠 🏮 🏠</span><strong>Hello, neighbor!</strong><small>INK STREET · LET’S TALK</small></div>;
+ if(id==='word-squadron')return <div className="program-visual squadron-cover"><span aria-hidden="true">👾 🚀 👾</span><strong>WORD SQUADRON</strong><small>낱말 비행대 · LET’S PLAY</small></div>;
  const cover=covers[id];
  return <div className={'program-visual '+(cover?'generated-cover '+(id==='diary'?'diary-cover':''):['lavender','mint','peach'][index%3])}>{cover?<img src={assetPath(id==='diary'?'/images/programs/diary-v1.png':'/images/programs/'+id+'-v1.jpg')} alt={cover.alt} width={1536} height={1024} loading="lazy" decoding="async"/>:<><BookOpen size={68} strokeWidth={1.5}/><span className="cover-script">A new discovery.</span></>}</div>;
 }
@@ -61,7 +66,7 @@ function App(){
  async function login(e:React.FormEvent){e.preventDefault();setMessage('');if(!cloudMode&&auth.setupRequired&&password!==passwordConfirm){setMessage('비밀번호가 서로 달라요.');return;}setBusy(true);try{await api(auth.setupRequired?'/setup':'/login',{method:'POST',body:JSON.stringify({password})});setPassword('');setPasswordConfirm('');await loadAuth();setMessage(cloudMode?'Google 로그인을 완료했어요.':'교사 관리실에 오신 것을 환영해요.');}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage('');try{await api('/programs'+(edit?'/'+edit:''),{method:edit?'PUT':'POST',body:JSON.stringify(form)});setForm({title:'',description:'',url:''});setEdit(null);await load();setMessage('저장했어요. 다른 기기에서도 새로고침하면 보여요.');}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}
  async function deleteProgram(){if(!remove)return;setBusy(true);try{await api('/programs/'+remove.id,{method:'DELETE'});setRemove(null);await load();setMessage('목록에서 제거했어요. 프로그램 자체는 삭제되지 않아요.');}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}
- const hubPrograms=[snowman,...programs.filter(p=>p.id!==snowman.id&&p.url.replace(/\/$/,'')!==snowman.url.replace(/\/$/,'')&&p.id!==lessonFactory.id&&p.url.replace(/\/$/,'')!==lessonFactory.url.replace(/\/$/,'')),lessonFactory];
+ const hubPrograms=[...pinned,...programs.filter(p=>!pinned.some(q=>p.id===q.id||p.url.replace(/\/$/,'')===q.url.replace(/\/$/,''))&&p.id!==lessonFactory.id&&p.url.replace(/\/$/,'')!==lessonFactory.url.replace(/\/$/,'')),lessonFactory];
  const filtered=hubPrograms.filter(p=>(p.title+p.description).toLowerCase().includes(query.toLowerCase()));
  return <div className={'app page-'+page+(large?' large-type':'')}>
  <a href="#main" className="skip">본문으로 바로가기</a>
