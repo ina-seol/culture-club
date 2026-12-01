@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>낱말 비행대</title>
+<meta name="description" content="3·4학년 영어 복습 슈팅 게임: 뜻과 소리에 맞는 영어 낱말 비행선을 쏘고, 문장을 순서대로 맞춰요">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main class="cab" id="game">
+  <canvas id="cv" aria-label="게임 화면"></canvas>
+
+  <div class="tools" id="tools" hidden>
+    <button class="tool" id="btnSay" type="button" title="다시 듣기 (R)" aria-label="다시 듣기"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="w" d="M11 5.5q1.5 2.5 0 5M13 4q3 4 0 8"/></svg></button>
+    <button class="tool" id="btnMusic" type="button" title="배경음악 (M)" aria-label="배경음악 켜고 끄기"><svg viewBox="0 0 16 16"><path d="M6 3h8v9h-3v-6H8v7H3v-3h3z"/></svg></button>
+    <button class="tool" id="btnHome" type="button" title="처음으로 (Esc)" aria-label="처음으로"><svg viewBox="0 0 16 16"><path d="M8 2 1 8h2v6h4v-4h2v4h4V8h2z"/></svg></button>
+  </div>
+
+  <section class="panel" id="title">
+    <p class="eyebrow">WORD SQUADRON</p>
+    <h1>낱말 비행대</h1>
+    <p class="sub">뜻과 소리에 맞는 영어 낱말 비행선을 쏘아 맞혀요</p>
+    <div class="grades" role="radiogroup" aria-label="학년">
+      <button type="button" role="radio" data-grade="3">3학년</button>
+      <button type="button" role="radio" data-grade="4">4학년</button>
+    </div>
+    <div class="lessons" id="lessons" aria-label="단원"></div>
+    <div class="row">
+      <button type="button" class="link" id="allLessons">모두 고르기</button>
+      <span class="count" id="pickCount"></span>
+    </div>
+    <button type="button" class="go" id="start">출격!</button>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> 움직이기 <kbd>스페이스</kbd> 쏘기 <kbd>R</kbd> 다시 듣기 · 화면을 누른 채 움직여도 돼요</p>
+    <p class="best" id="best"></p>
+  </section>
+
+  <section class="panel result" id="result" hidden>
+    <p class="eyebrow" id="resEyebrow"></p>
+    <h2 id="resTitle"></h2>
+    <dl class="stats">
+      <div><dt>점수</dt><dd id="resScore"></dd></div>
+      <div><dt>한 번에 맞힘</dt><dd id="resFirst"></dd></div>
+      <div><dt>최고 점수</dt><dd id="resBest"></dd></div>
+    </dl>
+    <p class="hint">낱말을 누르면 다시 들려줘요. <b>다시</b> 표시는 한 번에 못 맞힌 것이에요.</p>
+    <ul class="review" id="review"></ul>
+    <div class="row">
+      <button type="button" class="link" id="again">단원 다시 고르기</button>
+      <button type="button" class="go" id="replay">한 판 더</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

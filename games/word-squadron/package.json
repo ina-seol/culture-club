@@ -1,0 +1,17 @@
+{
+  "name": "word-squadron",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "낱말 비행대 — 3·4학년 영어 낱말·문장 복습 슈팅 게임 (pixel arcade canvas)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node tools/inline.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9"
+  }
+}

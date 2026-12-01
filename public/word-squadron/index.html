@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>낱말 비행대</title>
+<meta name="description" content="3·4학년 영어 복습 슈팅 게임: 뜻과 소리에 맞는 영어 낱말 비행선을 쏘고, 문장을 순서대로 맞춰요">
+  
+  <style>:root{--night: #0b1030;--night-2: #141a46;--line: #2b3373;--paper: #f4f1e6;--muted: #a9b0dc;--yellow: #ffcf3a;--orange: #ff8a2a;--red: #ff4f5e;--mint: #4fe0b0;--font: Aggro, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:#05071a;background-image:radial-gradient(#1b2260 1px,transparent 1.5px);background-size:22px 22px;color:var(--paper);font-family:var(--font);display:grid;place-items:center;overflow:hidden;-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}.cab{position:relative;height:min(100dvh - 16px,(100vw - 16px) * 760 / 540);aspect-ratio:540 / 760;container-type:size;border:4px solid var(--line);box-shadow:0 0 0 4px #05071a,0 0 0 8px #232a66;background:var(--night);image-rendering:pixelated}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{position:absolute;right:1.6cqw;bottom:.7cqh;display:flex;gap:1.4cqw}.tool{width:4.4cqh;height:4.4cqh;padding:.8cqh;background:var(--night-2);border:2px solid var(--line);display:grid;place-items:center}.tool svg{width:100%;height:100%;fill:var(--paper)}.tool svg .w{fill:none;stroke:var(--paper);stroke-width:1.6}.tool.off svg{opacity:.35}.tool:hover,.tool:focus-visible{border-color:var(--yellow);outline:none}.panel{position:absolute;inset:0;padding:6cqh 6cqw 4cqh;display:flex;flex-direction:column;align-items:center;gap:1.6cqh;background:#0b1030db;text-align:center;font-size:2.2cqh;overflow-y:auto}.eyebrow{margin:0;color:var(--mint);letter-spacing:.3em;font-size:1.8cqh}h1,h2{margin:0;font-weight:700;line-height:1.05;color:var(--yellow);text-shadow:.5cqh .5cqh 0 var(--red),1cqh 1cqh 0 #05071a}h1{font-size:8.4cqh}h2{font-size:6.4cqh}.sub{margin:0 0 1cqh;color:var(--muted)}.grades{display:flex;gap:2cqw}.grades button,.lessons button{border:2px solid var(--line);background:var(--night-2);padding:.9cqh 4cqw;font-size:2.4cqh}.grades button[aria-checked=true]{background:var(--yellow);border-color:var(--yellow);color:var(--night)}.lessons{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqh 1.6cqw;width:100%}.lessons button{min-width:0;padding:.9cqh 0;font-size:2cqh;text-align:center}.lessons button small{display:block;font-size:1.4cqh;color:var(--muted);margin-top:.2cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .6cqw}.lessons button[aria-pressed=true]{border-color:var(--mint);background:#133a4a}.lessons button[aria-pressed=true] small{color:var(--mint)}.row{display:flex;align-items:center;justify-content:center;gap:4cqw;width:100%}.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:.6cqh 0;font-size:2cqh}.count{color:var(--muted);font-size:2cqh}.go{background:var(--orange);color:var(--night);border:0;font-size:3.4cqh;font-weight:700;padding:1.2cqh 9cqw;box-shadow:0 .8cqh #a6420c;transition:transform .12s cubic-bezier(.25,1,.5,1),box-shadow .12s}.go:hover{transform:translateY(-2px);box-shadow:0 1cqh #a6420c}.go:active{transform:translateY(.6cqh);box-shadow:0 .2cqh #a6420c}.go:disabled{opacity:.4;cursor:default;transform:none}.keys{margin:.6cqh 0 0;color:var(--muted);font-size:1.7cqh;line-height:1.9}kbd{font:inherit;border:1px solid var(--line);background:var(--night-2);padding:0 .8cqw;margin:0 .3cqw;color:var(--paper)}.best{margin:0;color:var(--yellow);font-size:1.9cqh}.result{justify-content:flex-start}.stats{display:flex;gap:3cqw;margin:.6cqh 0}.stats div{border:2px solid var(--line);background:var(--night-2);padding:.8cqh 3cqw}.stats dt{font-size:1.6cqh;color:var(--muted)}.stats dd{margin:.2cqh 0 0;font-size:3.2cqh;color:var(--yellow)}.hint{margin:0;font-size:1.7cqh;color:var(--muted)}.hint b{color:var(--red);font-weight:400}.review{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:.8cqh 2cqw;overflow-y:auto;min-height:0;flex:1;align-content:start}.review li button{width:100%;display:flex;gap:1.4cqw;align-items:baseline;border:0;border-left:4px solid var(--mint);background:var(--night-2);padding:.7cqh 1.6cqw;text-align:left;font-size:2cqh}.review li.miss button{border-left-color:var(--red)}.review .en{color:var(--paper)}.review .ko{color:var(--muted);font-size:1.7cqh;flex:1}.review .tag{color:var(--red);font-size:1.5cqh}.review li.sent{grid-column:1 / -1}@media(prefers-reduced-motion:reduce){.go{transition:none}}
+</style>
+</head>
+<body>
+<main class="cab" id="game">
+  <canvas id="cv" aria-label="게임 화면"></canvas>
+
+  <div class="tools" id="tools" hidden>
+    <button class="tool" id="btnSay" type="button" title="다시 듣기 (R)" aria-label="다시 듣기"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="w" d="M11 5.5q1.5 2.5 0 5M13 4q3 4 0 8"/></svg></button>
+    <button class="tool" id="btnMusic" type="button" title="배경음악 (M)" aria-label="배경음악 켜고 끄기"><svg viewBox="0 0 16 16"><path d="M6 3h8v9h-3v-6H8v7H3v-3h3z"/></svg></button>
+    <button class="tool" id="btnHome" type="button" title="처음으로 (Esc)" aria-label="처음으로"><svg viewBox="0 0 16 16"><path d="M8 2 1 8h2v6h4v-4h2v4h4V8h2z"/></svg></button>
+  </div>
+
+  <section class="panel" id="title">
+    <p class="eyebrow">WORD SQUADRON</p>
+    <h1>낱말 비행대</h1>
+    <p class="sub">뜻과 소리에 맞는 영어 낱말 비행선을 쏘아 맞혀요</p>
+    <div class="grades" role="radiogroup" aria-label="학년">
+      <button type="button" role="radio" data-grade="3">3학년</button>
+      <button type="button" role="radio" data-grade="4">4학년</button>
+    </div>
+    <div class="lessons" id="lessons" aria-label="단원"></div>
+    <div class="row">
+      <button type="button" class="link" id="allLessons">모두 고르기</button>
+      <span class="count" id="pickCount"></span>
+    </div>
+    <button type="button" class="go" id="start">출격!</button>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> 움직이기 <kbd>스페이스</kbd> 쏘기 <kbd>R</kbd> 다시 듣기 · 화면을 누른 채 움직여도 돼요</p>
+    <p class="best" id="best"></p>
+  </section>
+
+  <section class="panel result" id="result" hidden>
+    <p class="eyebrow" id="resEyebrow"></p>
+    <h2 id="resTitle"></h2>
+    <dl class="stats">
+      <div><dt>점수</dt><dd id="resScore"></dd></div>
+      <div><dt>한 번에 맞힘</dt><dd id="resFirst"></dd></div>
+      <div><dt>최고 점수</dt><dd id="resBest"></dd></div>
+    </dl>
+    <p class="hint">낱말을 누르면 다시 들려줘요. <b>다시</b> 표시는 한 번에 못 맞힌 것이에요.</p>
+    <ul class="review" id="review"></ul>
+    <div class="row">
+      <button type="button" class="link" id="again">단원 다시 고르기</button>
+      <button type="button" class="go" id="replay">한 판 더</button>
+    </div>
+  </section>
+</main>
+<script type="module">const tn=`# 3학년 영어 (천재교육, 함순애) 단원별 낱말과 표현
+# Special 단원은 낱말이 없어서 넣지 않았습니다.
+
+Lesson 1 Hello, ABC!
+[낱말]
+apple, 사과
+ball, 공
+cat, 고양이
+dog, 개
+egg, 달걀
+five, 5(다섯)
+game, 게임
+hat, 모자
+hello, 안녕
+in, ~ 안에
+jump, 뛰다
+king, 왕
+lion, 사자
+monkey, 원숭이
+nine, 9(아홉)
+orange, 오렌지
+pizza, 피자
+queen, 여왕
+ring, 반지
+sit, 앉다
+six, 6(여섯)
+ten, 10(열)
+up, 위로
+violin, 바이올린
+wind, 바람
+yellow, 노란색
+zebra, 얼룩말
+[문장]
+Hello, ABC!
+
+Lesson 2 Hi, I'm Momo
+[낱말]
+be, ~이다
+bye, 잘 가
+fine, 괜찮은
+how, 어떻게
+I, 나
+you, 너
+[문장]
+I'm Momo.
+How are you?
+I'm fine.
+
+Lesson 3 What's This?
+[낱말]
+a, 하나의
+bike, 자전거
+cup, 컵
+doll, 인형
+it, 그것
+look, 보다
+nice, 멋진
+robot, 로봇
+that, 저것
+this, 이것
+what, 무엇
+yes, 네
+[문장]
+What's this?
+What's that?
+It's a bike.
+
+Lesson 4 Stand Up, Please
+[낱말]
+close, 닫다
+come, 오다
+door, 문
+down, 아래로
+here, 여기
+okay, 알았어
+open, 열다
+please, 부탁합니다
+stand, 서다
+thank, 고마워하다
+the, 그
+touch, 만지다
+[문장]
+Stand up, please.
+Sit down, please.
+Thank you.
+
+Lesson 5 How Many Cows?
+[낱말]
+cow, 소
+eight, 8(여덟)
+four, 4(넷)
+many, 많은
+no, 아니요
+one, 1(하나)
+pig, 돼지
+right, 맞는
+seven, 7(일곱)
+three, 3(셋)
+two, 2(둘)
+[문장]
+How many cows?
+Three cows.
+That's right.
+
+Lesson 6 Do You Have a Pencil?
+[낱말]
+at, ~에
+book, 책
+brush, 붓
+do, 하다
+eraser, 지우개
+great, 훌륭한
+have, 가지고 있다
+not, 아니다
+pen, 펜
+pencil, 연필
+tape, 테이프
+[문장]
+Do you have a pencil?
+Yes, I do.
+No, I don't.
+I have a brush.
+I don't have a brush.
+
+Lesson 7 What Color Is It?
+[낱말]
+black, 검은색
+blue, 파란색
+color, 색깔
+flower, 꽃
+green, 초록색
+hand, 손
+now, 지금
+pink, 분홍색
+red, 빨간색
+sorry, 미안한
+use, 사용하다
+wash, 씻다
+white, 흰색
+[문장]
+What color is it?
+It's pink.
+I'm sorry.
+That's okay.
+
+Lesson 8 I Like Apples
+[낱말]
+and, 그리고
+banana, 바나나
+carrot, 당근
+chicken, 닭고기
+dad, 아빠
+good, 좋은
+juice, 주스
+like, 좋아하다
+potato, 감자
+tomato, 토마토
+[문장]
+Do you like apples?
+Yes, I do.
+No, I don't.
+I like carrots.
+I don't like carrots.
+
+Lesson 9 Wow, It's Big!
+[낱말]
+big, 큰
+bird, 새
+cheese, 치즈
+elephant, 코끼리
+say, 말하다
+small, 작은
+tall, 키가 큰
+too, 너무
+tree, 나무
+very, 매우
+[문장]
+It's big.
+Is it a bird?
+Yes, it is.
+No, it isn't.
+
+Lesson 10 Can You Jump?
+[낱말]
+can, ~할 수 있다
+dance, 춤추다
+go, 가다
+helmet, 헬멧
+high, 높이
+ready, 준비된
+run, 달리다
+sing, 노래하다
+skate, 스케이트를 타다
+swim, 수영하다
+[문장]
+Can you skate?
+Yes, I can.
+No, I can't.
+I can dance.
+I can't dance.
+
+Lesson 11 He's My Dad
+[낱말]
+brother, 남자 형제
+for, ~을 위해
+grandfather, 할아버지
+grandmother, 할머니
+he, 그(남자)
+mom, 엄마
+pretty, 예쁜
+she, 그녀
+sister, 여자 형제
+who, 누구
+[문장]
+Who's he?
+Who's she?
+He's my dad.
+She's my sister.
+He's tall.
+
+Lesson 12 How's the Weather?
+[낱말]
+cap, (챙 달린) 모자
+cloudy, 흐린
+coat, 외투
+jacket, 재킷
+on, ~ 위에
+put, 놓다
+raining, 비가 오는
+sunny, 맑은
+snowing, 눈이 오는
+there, 거기
+wake, 깨다
+weather, 날씨
+[문장]
+How's the weather?
+It's snowing.
+Put on your coat.
+`,on=`# 4학년 영어 (천재교육, 함순애) 단원별 낱말과 표현
+# 낱말 바꾸기 화면에서 이 파일을 올리면 단원 12개가 한 번에 들어갑니다.
+# Special 1~5 단원은 낱말이 없어서 넣지 않았습니다.
+
+Lesson 1 My Name Is Amy
+[낱말]
+afternoon, 오후
+bag, 가방
+evening, 저녁
+everyone, 모두
+friend, 친구
+meet, 만나다
+morning, 아침
+name, 이름
+new, 새로운
+night, 밤
+to, ~에게
+we, 우리
+[문장]
+What's your name?
+My name is Amy.
+Nice to meet you.
+Nice to meet you, too.
+Good morning.
+
+Lesson 2 I'm Happy
+[낱말]
+again, 다시
+angry, 화난
+happy, 행복한
+sad, 슬픈
+sleepy, 졸린
+some, 약간의
+thirsty, 목마른
+tired, 피곤한
+try, 해 보다
+water, 물
+[문장]
+Are you happy?
+Yes, I am.
+No, I'm not.
+I'm thirsty.
+
+Lesson 3 Don't Sit Here
+[낱말]
+careful, 조심하는
+drink, 마시다
+eat, 먹다
+enter, 들어가다
+house, 집
+kick, 차다
+line, 줄
+love, 사랑하다
+over, 넘어서
+push, 밀다
+talk, 말하다
+welcome, 환영하다
+[문장]
+Don't sit here.
+Be careful.
+
+Lesson 4 Let's Play Basketball
+[낱말]
+bad, 나쁜
+badminton, 배드민턴
+baseball, 야구
+basketball, 농구
+busy, 바쁜
+let, ~하게 하다
+pass, 건네주다
+play, 놀다
+sick, 아픈
+soccer, 축구
+sound, ~하게 들리다
+tennis, 테니스
+[문장]
+Let's play baseball.
+Sounds good.
+Sorry, I can't.
+That's too bad.
+
+Lesson 5 I Want Chicken
+[낱말]
+bread, 빵
+cream, 크림
+help, 돕다
+hot, 뜨거운
+ice, 얼음
+milk, 우유
+much, 많은
+noodles, 국수
+salad, 샐러드
+soup, 수프
+want, 원하다
+[문장]
+What do you want?
+I want chicken.
+Help yourself.
+
+Lesson 6 Where's My Cap?
+[낱말]
+bed, 침대
+box, 상자
+bus, 버스
+chair, 의자
+desk, 책상
+fan, 선풍기
+know, 알다
+table, 탁자
+under, ~ 아래에
+where, 어디에
+[문장]
+Where's my cap?
+It's on the table.
+I don't know.
+
+Lesson 7 It's Wednesday
+[낱말]
+art, 미술
+birthday, 생일
+class, 수업
+computer, 컴퓨터
+cook, 요리하다
+day, 요일
+hike, 하이킹하다
+lunch, 점심
+party, 파티
+today, 오늘
+wait, 기다리다
+[문장]
+What day is it today?
+It's Wednesday.
+I have a computer class.
+
+Lesson 8 How Much Is It?
+[낱말]
+car, 자동차
+case, 상자
+comic, 만화
+hundred, 백(100)
+idea, 생각
+skirt, 치마
+take, 사다
+thousand, 천(1000)
+toy, 장난감
+will, ~할 것이다
+[문장]
+How much is it?
+It's seven hundred won.
+I'll take it.
+
+Lesson 9 Is This Your Bag?
+[낱말]
+bottle, 병
+brown, 갈색
+clean, 깨끗한
+find, 찾다
+gray, 회색
+notebook, 공책
+park, 공원
+shoe, 신발
+so, 정말
+umbrella, 우산
+watch, 손목시계
+[문장]
+Is this your bag?
+Yes, it is.
+No, it isn't.
+My cap is gray.
+
+Lesson 10 What Time Is It?
+[낱말]
+breakfast, 아침 식사
+dinner, 저녁 식사
+eleven, 11(열하나)
+fun, 재미있는
+movie, 영화
+music, 음악
+school, 학교
+thirty, 30(서른)
+time, 시간
+twelve, 12(열둘)
+twenty, 20(스물)
+[문장]
+What time is it?
+It's ten thirty.
+It's time for breakfast.
+
+Lesson 11 I'm Drawing a Picture
+[낱말]
+cookie, 쿠키
+draw, 그리다
+homework, 숙제
+make, 만들다
+picture, 그림
+read, 읽다
+smell, 냄새가 나다
+sure, 물론
+[문장]
+What are you doing?
+I'm doing homework.
+Can I help you?
+
+Lesson 12 What Do You Do?
+[낱말]
+cool, 멋진
+doctor, 의사
+model, 모델
+nurse, 간호사
+painter, 화가
+pilot, 비행기 조종사
+teacher, 선생님
+uncle, 삼촌
+writer, 작가
+[문장]
+What do you do?
+I'm a doctor.
+What does he do?
+He's a model.
+What does she do?
+She's a model.
+`;function pe(n){const o=[];let s=null,a="";for(const t of n.split(/\r?\n/)){const i=t.trim();if(!i||i.startsWith("#"))continue;const r=i.match(/^Lesson\s+(\d+)\s+(.*)$/);if(r){s={n:+r[1],title:r[2],words:[],sentences:[]},o.push(s),a="";continue}if(i==="[낱말]"){a="w";continue}if(i==="[문장]"){a="s";continue}if(s)if(a==="w"){const c=i.indexOf(",");c>0&&s.words.push({en:i.slice(0,c).trim(),ko:i.slice(c+1).trim()})}else a==="s"&&s.sentences.push(i)}return o}const I={3:pe(tn),4:pe(on)},ge={"Okay.":"알겠어.","Hello, ABC!":"안녕, ABC!","I'm Momo.":"나는 모모야.","How are you?":"어떻게 지내?","I'm fine.":"잘 지내.","What's this?":"이것은 무엇이니?","What's that?":"저것은 무엇이니?","It's a bike.":"그것은 자전거야.","Stand up, please.":"일어서 주세요.","Sit down, please.":"앉아 주세요.","Thank you.":"고마워.","How many cows?":"소가 몇 마리니?","Three cows.":"소 세 마리야.","That's right.":"맞아.","Do you have a pencil?":"너는 연필이 있니?","Yes, I do.":"응, 그래.","No, I don't.":"아니, 그렇지 않아.","I have a brush.":"나는 붓이 있어.","I don't have a brush.":"나는 붓이 없어.","What color is it?":"그것은 무슨 색이니?","It's pink.":"분홍색이야.","I'm sorry.":"미안해.","That's okay.":"괜찮아.","Do you like apples?":"너는 사과를 좋아하니?","I like carrots.":"나는 당근을 좋아해.","I don't like carrots.":"나는 당근을 안 좋아해.","It's big.":"그것은 커.","Is it a bird?":"그것은 새니?","Yes, it is.":"응, 맞아.","No, it isn't.":"아니, 그렇지 않아.","Can you skate?":"스케이트 탈 수 있니?","Yes, I can.":"응, 할 수 있어.","No, I can't.":"아니, 못 해.","I can dance.":"나는 춤출 수 있어.","I can't dance.":"나는 춤을 못 춰.","Who's he?":"그는 누구니?","Who's she?":"그녀는 누구니?","He's my dad.":"그는 우리 아빠야.","She's my sister.":"그녀는 내 언니(동생)야.","He's tall.":"그는 키가 커.","How's the weather?":"날씨가 어때?","It's snowing.":"눈이 오고 있어.","Put on your coat.":"외투를 입어.","What's your name?":"네 이름은 무엇이니?","My name is Amy.":"내 이름은 에이미야.","Nice to meet you.":"만나서 반가워.","Nice to meet you, too.":"나도 만나서 반가워.","Good morning.":"좋은 아침이야.","Are you happy?":"너는 행복하니?","Yes, I am.":"응, 그래.","No, I'm not.":"아니, 그렇지 않아.","I'm thirsty.":"나는 목말라.","Don't sit here.":"여기에 앉지 마.","Be careful.":"조심해.","Let's play baseball.":"야구 하자.","Sounds good.":"좋아.","Sorry, I can't.":"미안하지만 안 돼.","That's too bad.":"그것참 안됐다.","What do you want?":"무엇을 원하니?","I want chicken.":"나는 닭고기를 원해.","Help yourself.":"마음껏 먹어.","Where's my cap?":"내 모자는 어디 있니?","It's on the table.":"탁자 위에 있어.","I don't know.":"모르겠어.","What day is it today?":"오늘은 무슨 요일이니?","It's Wednesday.":"수요일이야.","I have a computer class.":"컴퓨터 수업이 있어.","How much is it?":"얼마예요?","It's seven hundred won.":"700원이에요.","I'll take it.":"그것을 살게요.","Is this your bag?":"이것은 네 가방이니?","My cap is gray.":"내 모자는 회색이야.","What time is it?":"몇 시니?","It's ten thirty.":"10시 30분이야.","It's time for breakfast.":"아침 식사 시간이야.","What are you doing?":"무엇을 하고 있니?","I'm doing homework.":"숙제를 하고 있어.","Can I help you?":"도와줄까?","What do you do?":"무슨 일을 하세요?","I'm a doctor.":"나는 의사예요.","What does he do?":"그는 무슨 일을 하나요?","He's a model.":"그는 모델이에요.","What does she do?":"그녀는 무슨 일을 하나요?","She's a model.":"그녀는 모델이에요."},sn=new Set(["a","I","in","at","be","do","it","for","and","let","my","the","is","to","too","here","okay","please","no","yes"]),D=8,j=6,an=["meaning","meaning","listen","sentence","meaning","listen","meaning","sentence"];function rn(n){let o=n>>>0;return()=>{o=o+1831565813>>>0;let s=o;return s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296}}function F(n,o){const s=n.slice();for(let a=s.length-1;a>0;a--){const t=Math.floor(o()*(a+1));[s[a],s[t]]=[s[t],s[a]]}return s}const $=n=>n.toLowerCase().replace(/[^a-z0-9']/g,""),fe=n=>n.split(/\s+/).filter(Boolean);function ln(n,o){const s=new Set,a=i=>{const r=[];for(const c of I[n])if(i.includes(c.n))for(const h of c.words){const y=$(h.en);sn.has(h.en)||h.en.length>14||s.has(y)||(s.add(y),r.push({...h,lesson:c.n}))}return r},t=a(o);if(t.length<j+2){const i=Math.max(...o),r=I[n].map(c=>c.n).filter(c=>!o.includes(c)).sort((c,h)=>Math.abs(c-i)-Math.abs(h-i));for(const c of r){if(t.length>=j+4)break;t.push(...a([c]))}}return t}function cn(n,o){const s=[];for(const a of I[n])if(o.includes(a.n))for(const t of a.sentences){const i=fe(t).length;ge[t]&&i>=2&&i<=5&&!s.some(r=>r.en===t)&&s.push({en:t,ko:ge[t],lesson:a.n})}return s}function $e(n,o,s){const a=rn(s),t=ln(n,o),i=F(cn(n,o),a),r=[...new Set(I[n].flatMap(m=>m.sentences.flatMap(fe)))],c=new Map,h=[];let y=0;for(const m of an){let p=m;if(p==="sentence"&&!i.length&&(p="meaning"),p==="sentence"){const u=i[y++%i.length],L=fe(u.en),en=new Set(L.map($)),nn=F(r.filter(se=>!en.has($(se))),a).slice(0,Math.max(1,Math.min(2,j-L.length)));h.push({kind:p,sentence:{en:u.en,ko:u.ko},labels:F([...L,...nn],a),targets:L.map(se=>({en:se,ko:u.ko,lesson:u.lesson}))});continue}const g=F(t,a).sort((u,L)=>(c.get(u.en)??0)-(c.get(L.en)??0)),w=[];for(const u of g){if(w.length>=j)break;w.some(L=>L.ko===u.ko||$(L.en)===$(u.en))||w.push(u)}const T=w.slice(0,4);for(const u of T)c.set(u.en,(c.get(u.en)??0)+1);h.push({kind:p,labels:F(w.map(u=>u.en),a),targets:T.map(u=>({en:u.en,ko:u.ko,lesson:u.lesson}))})}return h}function fn(){const n=[];for(const o of[3,4]){const s=I[o].map(t=>t.n),a=[...s.map(t=>[t]),s,s.slice(0,3)];for(const t of a)for(const i of[1,7,42]){const r=`G${o} [${t.length>3?"all":t.join(",")}] s${i}`,c=$e(o,t,i);c.length!==D&&n.push(`${r}: ${c.length} rounds`),c.forEach((h,y)=>{const m=`${r} R${y+1}`;(h.labels.length<3||h.labels.length>j)&&n.push(`${m}: ${h.labels.length} ships`),h.targets.length<2&&n.push(`${m}: only ${h.targets.length} targets`);for(const p of h.targets)h.labels.includes(p.en)||n.push(`${m}: target ${p.en} not on a ship`);if(h.kind==="sentence"){h.targets.map(g=>g.en).join(" ")!==h.sentence.en&&n.push(`${m}: sentence order`);const p=new Set(h.targets.map(g=>$(g.en)));h.labels.filter(g=>!p.has($(g))).length<1&&n.push(`${m}: no decoy`)}else{new Set(h.labels.map($)).size!==h.labels.length&&n.push(`${m}: duplicate word`);const p=h.labels.map(g=>[...I[o].flatMap(w=>w.words)].find(w=>w.en===g)?.ko);new Set(p).size!==p.length&&n.push(`${m}: duplicate meaning`),h.targets.every(g=>g.ko)||n.push(`${m}: missing meaning`)}})}}return n}const O=4,f={sky0:"#0b1030",sky1:"#141a46",star:"#c9d3ff",ink:"#0b1030",white:"#f4f1e6",cream:"#ffe9b0",yellow:"#ffcf3a",orange:"#ff8a2a",red:"#ff4f5e",pink:"#ff8fc8",mint:"#4fe0b0",teal:"#22b3c8",blue:"#5b8cff",violet:"#a77bff",grey:"#8a90b8"},He=["......w......",".....wyw.....",".....yyy.....","....yybyy....","....ybbby....","..o.yyyyy.o..","..o.yyyyy.o..",".ooyyrrryyoo.","ooyyyrrryyyoo","o..yy...yy..o","....f...f...."],hn=He.slice(0,10).concat(["...f.....f..."]),Z=[["..a.......a..","...a.....a...","...bbbbbbb...","..bwkbbbwkb..",".bbbbbbbbbbb.","bbcbbbbbbbcbb","b.bbcbbbcbb.b","b..b.....b..b","...b.....b..."],["..a.......a..","...a.....a...","...bbbbbbb...","..bwkbbbwkb..",".bbbbbbbbbbb.","bbcbbbbbbbcbb",".bbbcbbbcbbb.",".b..b...b..b.","b...b...b...b"]],Re=[["....bbbbb....","..bbbbbbbbb..",".bbwwbbbwwbb.",".bbwkbbbwkbb.","bbbbbbbbbbbbb","bbbcbbbbbcbbb",".bbbccccbbbb.",".b.b.b.b.b.b.","b..b..b..b..b"],["....bbbbb....","..bbbbbbbbb..",".bbwwbbbwwbb.",".bbkwbbbkwbb.","bbbbbbbbbbbbb","bbbcbbbbbcbbb",".bbbccccbbbb.","..b.b.b.b.b..",".b..b...b..b."]],Be=[[".....aaa.....","....awwwa....","...awkwkwa...",".bbbbbbbbbbb.","bbcbbcbbcbbcb",".bbbbbbbbbbb.","...bb...bb...","..b.......b..","............."],[".....aaa.....","....awwwa....","...awwkwka...",".bbbbbbbbbbb.","bcbbcbbcbbcbb",".bbbbbbbbbbb.","...bb...bb...","...b.....b...","............."]],bn=[["..cc..",".cwwc.","cwkkwc",".cccc.","c....c"],["..cc..",".cwwc.","cwkkwc",".cccc.",".c..c."]],we=[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."];function P(n,o){const s=Math.max(...n.map(r=>r.length)),a=n.length,t=document.createElement("canvas");t.width=s*O,t.height=a*O;const i=t.getContext("2d");return n.forEach((r,c)=>[...r].forEach((h,y)=>{h!=="."&&o[h]&&(i.fillStyle=o[h],i.fillRect(y*O,c*O,O,O))})),t}const ee=[{maps:Z,pal:{a:f.cream,b:f.red,c:f.orange,w:f.white,k:f.ink}},{maps:Re,pal:{b:f.violet,c:f.pink,w:f.white,k:f.ink}},{maps:Be,pal:{a:f.mint,b:f.teal,c:f.yellow,w:f.white,k:f.ink}},{maps:Z,pal:{a:f.cream,b:f.blue,c:f.mint,w:f.white,k:f.ink}}];function dn(){const n={w:f.white,y:f.cream,b:f.blue,o:f.orange,r:f.red,f:f.yellow},o=s=>P(s,Object.fromEntries([..."abcwkr"].map(a=>[a,f.white])));return{ship:[P(He,n),P(hn,n)],enemy:ee.map(s=>s.maps.map(a=>P(a,s.pal))),flash:[o(Z[0]),o(Re[0]),o(Be[0]),o(Z[0])],drone:bn.map(s=>P(s,{c:f.yellow,w:f.white,k:f.ink})),heart:P(we,{r:f.red}),heartOff:P(we,{r:"#3a4170"})}}let M=null,U,X,H;function N(){return M||(M=new AudioContext,U=M.createGain(),U.gain.value=.9,U.connect(M.destination),X=M.createGain(),X.gain.value=.5,X.connect(U),H=M.createGain(),H.gain.value=0,H.connect(U)),M.state==="suspended"&&M.resume(),M}function A(n,o,s,a,t=.3,i=0){const r=N(),c=r.currentTime+i,h=r.createOscillator(),y=r.createGain();h.type=n,h.frequency.setValueAtTime(o,c),h.frequency.exponentialRampToValueAtTime(Math.max(20,s),c+a),y.gain.setValueAtTime(t,c),y.gain.exponentialRampToValueAtTime(.001,c+a),h.connect(y).connect(X),h.start(c),h.stop(c+a+.02)}function ie(n,o=.3,s=1800){const a=N(),t=a.currentTime,i=a.createBuffer(1,Math.ceil(a.sampleRate*n),a.sampleRate),r=i.getChannelData(0);for(let m=0;m<r.length;m++)r[m]=(Math.random()*2-1)*(1-m/r.length);const c=a.createBufferSource();c.buffer=i;const h=a.createBiquadFilter();h.type="lowpass",h.frequency.value=s;const y=a.createGain();y.gain.value=o,c.connect(h).connect(y).connect(X),c.start(t)}const C={shoot:()=>A("square",880,1320,.07,.12),right:()=>{[660,880,1175,1568].forEach((n,o)=>A("square",n,n,.09,.16,o*.06)),ie(.25,.25,2400)},wrong:()=>{A("sawtooth",220,110,.22,.2),A("square",233,117,.22,.1)},pop:()=>{ie(.18,.2,3e3),A("square",1200,600,.08,.1)},hurt:()=>{ie(.6,.45,900),A("sawtooth",300,60,.6,.2)},dive:()=>A("triangle",900,300,.45,.12),clear:()=>[523,659,784,1047,784,1047].forEach((n,o)=>A("square",n,n,.12,.14,o*.1)),over:()=>[392,330,262,196].forEach((n,o)=>A("triangle",n,n*.98,.3,.2,o*.22))},un=128,ae=60/un/2,ke=[45,45,57,45,43,43,55,43,41,41,53,41,43,43,55,47],xe=[69,0,72,74,76,0,74,72,71,0,67,0,69,71,72,0,69,0,72,74,76,79,76,74,72,0,71,0,67,0,0,0],ve=n=>440*2**((n-69)/12);let Pe=!1,G=0,K=0,V=0;function mn(){const n=N();for(;G<n.currentTime+.2;){const o=ke[(K>>1)%ke.length];K%2===0&&Me("triangle",ve(o),ae*1.8,.32,G);const s=xe[K%xe.length];s&&Me("square",ve(s),ae*.9,.07,G),K%4===2&&yn(G),G+=ae,K++}}function Me(n,o,s,a,t){const i=N(),r=i.createOscillator(),c=i.createGain();r.type=n,r.frequency.value=o,c.gain.setValueAtTime(a,t),c.gain.exponentialRampToValueAtTime(.001,t+s),r.connect(c).connect(H),r.start(t),r.stop(t+s+.02)}function yn(n){const o=N(),s=o.createBuffer(1,1200,o.sampleRate),a=s.getChannelData(0);for(let c=0;c<a.length;c++)a[c]=(Math.random()*2-1)*(1-c/a.length);const t=o.createBufferSource(),i=o.createBiquadFilter(),r=o.createGain();t.buffer=s,i.type="highpass",i.frequency.value=6e3,r.gain.value=.06,t.connect(i).connect(r).connect(H),t.start(n)}function De(n){Pe=n;const o=N();H.gain.cancelScheduledValues(o.currentTime),H.gain.setTargetAtTime(n?he:0,o.currentTime,.1),n&&!V&&(G=o.currentTime+.05,V=window.setInterval(mn,60)),!n&&V&&(clearInterval(V),V=0)}const he=.55;function re(n){M&&Pe&&H.gain.setTargetAtTime(n?he*.3:he,M.currentTime,.08)}let be=null;function Se(){const n=speechSynthesis.getVoices();be=n.find(o=>/en-US/i.test(o.lang)&&/Google|Samantha|Aria|Jenny|Zira/i.test(o.name))??n.find(o=>/^en(-|_)US/i.test(o.lang))??n.find(o=>/^en/i.test(o.lang))??null}"speechSynthesis"in window&&(Se(),speechSynthesis.onvoiceschanged=Se);function R(n,o=.85){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(n);s.lang="en-US",be&&(s.voice=be),s.rate=o,s.onstart=()=>re(!0),s.onend=()=>re(!1),s.onerror=()=>re(!1),speechSynthesis.speak(s)}const b=n=>document.getElementById(n),d=540,S=760,W=680,de=44,J={x:16,y:52,w:508,h:100},pn=[222,326],gn='Aggro, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif',Ne={get(){try{return JSON.parse(localStorage.getItem("wordsquad:v1")||"{}")??{}}catch{return{}}},set(n){try{localStorage.setItem("wordsquad:v1",JSON.stringify(n))}catch{}}},q=Ne.get(),e={screen:"title",timer:0,time:0,frames:0,grade:q.grade??3,picked:{3:q.lessons?.["3"]??[1,2,3],4:q.lessons?.["4"]??[1,2,3]},best:{3:q.best?.["3"]??0,4:q.best?.["4"]??0},music:q.music??!0,seed:1,rounds:[],ri:0,ti:0,tries:0,roundMiss:0,score:0,shown:0,combo:0,lives:3,maxLives:3,inv:0,shake:0,px:d/2,cool:0,diveT:3,fireT:3,droneT:6,enemies:[],shots:[],eshots:[],bits:[],floats:[],drones:[],log:[],first:0,banner:"",bannerSub:"",keys:new Set,pointerX:null,firing:!1,autopilot:!1},B=()=>e.rounds[e.ri],x=()=>B()?.targets[e.ti],z=()=>Ne.set({grade:e.grade,lessons:{3:e.picked[3],4:e.picked[4]},music:e.music,best:e.best}),v=b("cv"),l=v.getContext("2d");let ue=1;function Oe(){const n=v.getBoundingClientRect(),o=Math.min(2,window.devicePixelRatio||1);v.width=Math.max(1,Math.round(n.width*o)),v.height=Math.max(1,Math.round(n.height*o)),ue=v.width/d}new ResizeObserver(Oe).observe(v);const E=dn(),qe=(n,o=700)=>`${o} ${n}px ${gn}`;function k(n,o,s,a,t,i="center",r=!0){l.font=qe(a),l.textAlign=i,l.textBaseline="middle",r&&(l.lineJoin="round",l.lineWidth=Math.max(3,a/5),l.strokeStyle=f.ink,l.strokeText(n,o,s)),l.fillStyle=t,l.fillText(n,o,s)}function ne(n,o){return l.font=qe(o),l.measureText(n).width}function Ge(n,o,s,a,t,i,r=3,c=6){l.beginPath(),l.moveTo(n+c,o),l.lineTo(n+s-c,o),l.lineTo(n+s,o+c),l.lineTo(n+s,o+a-c),l.lineTo(n+s-c,o+a),l.lineTo(n+c,o+a),l.lineTo(n,o+a-c),l.lineTo(n,o+c),l.closePath(),l.fillStyle=t,l.fill(),r&&(l.lineWidth=r,l.strokeStyle=i,l.stroke())}const ze=Array.from({length:90},(n,o)=>({x:Math.random()*d,y:Math.random()*S,z:1+o%3,tw:Math.random()*6})),_=()=>e.grade===3?{dive:Math.max(1.8,3.8-e.ri*.18),divers:1,diveDur:3,shot:170,formFire:0,lives:4}:{dive:Math.max(1.3,3-e.ri*.18),divers:2,diveDur:2.5,shot:210,formFire:Math.max(1.8,3.2-e.ri*.15),lives:3},le=n=>n<.5?2*n*n:1-(-2*n+2)**2/2;function Ie(n,o){const s=1-o,a=s*s*s,t=3*s*s*o,i=3*s*o*o,r=o*o*o;return{x:a*n[0]+t*n[2]+i*n[4]+r*n[6],y:a*n[1]+t*n[3]+i*n[5]+r*n[7]}}const wn=n=>Math.sin(e.time*.8)*42*(n?-1:1),ce=n=>({x:n.hx+wn(n.row),y:n.hy+Math.sin(e.time*2+n.slot)*3});function te(n=Date.now()%1e5+1){const o=e.picked[e.grade];o.length&&(N(),De(e.music),e.seed=n,e.rounds=$e(e.grade,o,n),e.ri=0,e.score=0,e.shown=0,e.combo=0,e.log=[],e.first=0,e.maxLives=_().lives,e.lives=e.maxLives,e.inv=0,e.px=d/2,e.shots=[],e.eshots=[],e.bits=[],e.floats=[],e.drones=[],b("title").hidden=!0,b("result").hidden=!0,b("tools").hidden=!1,Ye())}function Ye(){const n=B();e.ti=0,e.tries=0,e.roundMiss=0,e.eshots=[];const o=n.labels.length,s=Math.ceil(o/2),a=i=>i===3?[100,270,440]:i===2?[170,370]:[270];e.enemies=n.labels.map((i,r)=>{const c=r<s?0:1,h=c?r-s:r,y=c?o-s:s,m=a(y)[h],p=pn[c],g=r%2?1:-1,w=g<0?-40:d+40;return{label:i,kind:(r+e.ri)%ee.length,slot:r,row:c,bx:0,by:0,hx:m,hy:p,x:w,y:120,mode:"enter",t:-r*.16,dur:1.5,p:[w,120+c*40,d/2-g*60,40,m-g*120,p+160,m,p],flash:0,fired:!1,lw:ne(i,20),side:g}}),e.screen="intro",e.timer=0,e.banner=`ROUND ${e.ri+1}`,e.bannerSub=n.kind==="meaning"?"뜻을 보고 영어 낱말을 쏘세요":n.kind==="listen"?"잘 듣고 들린 낱말을 쏘세요":"문장 순서대로 낱말을 쏘세요";const t=_();e.diveT=t.dive+1.5,e.fireT=t.formFire+1,e.droneT=5+Math.random()*4}function kn(){e.screen="play",e.timer=0,me(!0)}function me(n=!1){const o=B(),s=x();s&&(o.kind==="listen"?R(s.en,.8):o.kind==="sentence"&&n&&R(o.sentence.en,.8))}function ye(){const n=B();!n||e.screen!=="play"&&e.screen!=="intro"||(n.kind==="sentence"?R(n.sentence.en,.75):n.kind==="listen"&&x()?R(x().en,.72):x()&&R(x().en,.8))}function Fe(n){const o=B(),s=x();if(!s||e.screen!=="play"){n.flash=.15;return}if(n.label===s.en){const a=e.tries===0;a&&e.first++,e.combo=a?e.combo+1:0;const t=100+Math.min(e.combo,10)*20+(n.mode==="dive"?50:0);if(e.score+=t,Q(n.x,n.y,ee[n.kind].pal.b,26),C.right(),e.enemies.splice(e.enemies.indexOf(n),1),o.kind==="sentence"){e.floats.push({x:n.x,y:n.y-10,text:`+${t}`,color:f.yellow,life:1});let i=e.log.find(r=>r.sentence&&r.en===o.sentence.en);i||e.log.push(i={en:o.sentence.en,ko:o.sentence.ko,ok:!0,sentence:!0}),a||(i.ok=!1)}else e.floats.push({x:n.x,y:n.y-10,text:s.en,sub:s.ko,color:f.yellow,life:1.6}),e.log.push({en:s.en,ko:s.ko,ok:a}),R(s.en,.85);e.ti++,e.tries=0,e.ti>=o.targets.length?xn():o.kind==="listen"&&setTimeout(()=>{e.screen==="play"&&me()},900)}else if(n.mode==="dive"||n.mode==="back")n.flash=.2,n.mode="back",n.t=0,n.bx=n.x,n.by=n.y,e.score+=10,C.pop(),Ae(n.x,n.y+10),e.floats.push({x:n.x,y:n.y,text:"막았다! +10",color:f.mint,life:.8});else{if(e.tries++,e.roundMiss++,e.combo=0,n.flash=.25,C.wrong(),Ae(n.x,n.y+20),o.kind!=="sentence"){const a=I[e.grade].flatMap(t=>t.words).find(t=>t.en===n.label);e.floats.push({x:n.x,y:n.y-10,text:n.label,sub:a?.ko,color:f.red,life:1.4})}else e.floats.push({x:n.x,y:n.y-10,text:"순서가 달라요",color:f.red,life:1.2});n.mode==="form"&&Ue(n),o.kind==="listen"&&setTimeout(()=>{e.screen==="play"&&me()},700)}}function xn(){const n=B();e.screen="clear",e.timer=0;const o=e.roundMiss===0,s=o?500:200;e.score+=s,o&&e.lives<e.maxLives&&e.lives++,e.banner=o?"PERFECT!":"CLEAR!",e.bannerSub=`보너스 +${s}${o&&e.lives<=e.maxLives?"  ♥ 회복":""}`;for(const a of e.enemies)a.mode="leave",a.t=0;e.eshots=[],C.clear(),n.kind==="sentence"&&setTimeout(()=>R(n.sentence.en,.8),350)}function Te(){e.inv>0||e.screen!=="play"&&e.screen!=="intro"||(e.lives--,e.combo=0,e.inv=2.2,e.shake=.4,Q(e.px,W,f.orange,40),Q(e.px,W,f.yellow,20),C.hurt(),e.eshots=[],e.lives<=0&&(e.screen="over",e.timer=0,e.banner="GAME OVER",e.bannerSub="배운 낱말을 확인해 봐요",C.over()))}function Le(){e.screen="result";const n=String(e.grade),o=e.score>(e.best[n]??0);o&&(e.best[n]=e.score),z();const s=e.ri>=D;b("resEyebrow").textContent=s?`${e.grade}학년 · ${D}라운드 모두 통과`:`${e.grade}학년 · ${e.ri+1}라운드에서 멈춤`,b("resTitle").textContent=s?o?"새 최고 기록!":"임무 완료!":"다시 출격해요!",b("resScore").textContent=String(e.score);const a=e.log.length;b("resFirst").textContent=`${e.log.filter(i=>i.ok).length} / ${a}`,b("resBest").textContent=String(e.best[n]);const t=b("review");t.replaceChildren();for(const i of e.log){const r=document.createElement("li");r.className=(i.ok?"":"miss")+(i.sentence?" sent":"");const c=document.createElement("button");c.type="button",c.innerHTML='<span class="en"></span><span class="ko"></span>'+(i.ok?"":'<span class="tag">다시</span>'),c.querySelector(".en").textContent=i.en,c.querySelector(".ko").textContent=i.ko,c.addEventListener("click",()=>R(i.en,.8)),r.append(c),t.append(r)}b("tools").hidden=!0,b("result").hidden=!1,b("replay").focus()}function oe(){e.screen="title",e.enemies=[],e.shots=[],e.eshots=[],e.drones=[],"speechSynthesis"in window&&speechSynthesis.cancel(),b("result").hidden=!0,b("tools").hidden=!0,b("title").hidden=!1,Y()}function Ue(n){const o=Math.max(40,Math.min(d-40,e.px+(Math.random()-.5)*120));n.mode="dive",n.t=0,n.fired=!1,n.dur=_().diveDur,n.p=[n.x,n.y,n.x+n.side*110,n.y-90,o,W-150,o-n.side*70,S+60],C.dive()}function Q(n,o,s,a){for(let t=0;t<a;t++){const i=Math.random()*Math.PI*2,r=60+Math.random()*260;e.bits.push({x:n,y:o,vx:Math.cos(i)*r,vy:Math.sin(i)*r,life:.5+Math.random()*.5,max:1,color:Math.random()<.3?f.white:s,size:3+(Math.random()*3|0)})}}function Ae(n,o){for(let s=0;s<10;s++)e.bits.push({x:n,y:o,vx:(Math.random()-.5)*220,vy:80+Math.random()*160,life:.35,max:.35,color:f.white,size:3})}function Ee(n,o,s){const a=_().shot;let t=0,i=a;if(s){const r=e.px-n,c=W-o,h=Math.hypot(r,c);t=r/h*a,i=c/h*a,i<a*.6&&(i=a*.6)}e.eshots.push({x:n,y:o,vx:t,vy:i})}function Ke(n,o,s){return Math.abs(o-n.x)<26&&s>n.y-20&&s<n.y+18?!0:Math.abs(o-n.x)<n.lw/2+9&&s>n.y+18&&s<n.y+48}const vn=(n,o)=>e.enemies.some(s=>s!==n&&s.mode!=="leave"&&s.y>n.y&&Array.from({length:8},(a,t)=>n.y+48+t*30).some(a=>Ke(s,o,a)));function Ve(n){e.time+=n,e.timer+=n,e.frames++;for(const t of ze)t.y+=t.z*18*n*(e.screen==="clear"?4:1),t.y>S&&(t.y=-2,t.x=Math.random()*d);if(e.shown+=(e.score-e.shown)*Math.min(1,n*8),e.screen==="title"||e.screen==="result")return;const o=_();if(e.inv=Math.max(0,e.inv-n),e.shake=Math.max(0,e.shake-n),e.cool-=n,e.screen!=="over"){let t=0;e.keys.has("left")&&(t-=1),e.keys.has("right")&&(t+=1);let i=e.pointerX;if(e.autopilot){const c=e.enemies.find(h=>h.label===x()?.en);i=c?c.x:d/2}if(i!==null){const c=i-e.px;t=Math.abs(c)<4?0:Math.sign(c)*Math.min(1,Math.abs(c)/40)}e.px=Math.max(28,Math.min(d-28,e.px+t*380*n));let r=e.keys.has("fire")||e.firing;if(e.autopilot){const c=e.enemies.find(h=>h.label===x()?.en);r=!!c&&Math.abs(c.x-e.px)<12&&c.mode==="form"&&!vn(c,e.px)}r&&e.cool<=0&&e.shots.length<2&&(e.screen==="play"||e.screen==="intro")&&(e.shots.push({x:e.px,y:W-26,vx:0,vy:-760}),e.cool=.2,C.shoot())}for(const t of e.shots)t.y+=t.vy*n;e.shots=e.shots.filter(t=>{if(t.y<de)return!1;for(const i of e.enemies)if(i.mode!=="leave"&&Ke(i,t.x,t.y))return Fe(i),!1;for(const i of e.drones)if(Math.abs(t.x-i.x)<18&&Math.abs(t.y-i.y)<16)return e.drones.splice(e.drones.indexOf(i),1),e.score+=50,C.pop(),Q(i.x,i.y,f.yellow,12),e.floats.push({x:i.x,y:i.y,text:"+50",color:f.yellow,life:.8}),!1;return!0});const a=e.enemies.filter(t=>t.mode==="dive").length;for(const t of e.enemies)if(t.flash=Math.max(0,t.flash-n),t.t+=n,t.mode==="enter"){if(t.t<0)continue;const i=ce(t);t.p[6]=i.x,t.p[7]=i.y;const r=Ie(t.p,le(Math.min(1,t.t/t.dur)));t.x=r.x,t.y=r.y,t.t>=t.dur&&(t.mode="form")}else if(t.mode==="form"){const i=ce(t);t.x=i.x,t.y=i.y}else if(t.mode==="dive"){const i=Math.min(1,t.t/t.dur),r=Ie(t.p,i);t.x=r.x,t.y=r.y,!t.fired&&i>.42&&e.screen==="play"&&(t.fired=!0,Ee(t.x,t.y+16,!0)),e.screen==="play"&&Math.abs(t.x-e.px)<28&&Math.abs(t.y-W)<24&&Te(),i>=1&&(t.mode="back",t.t=0,t.x=t.bx=t.hx,t.y=t.by=-40)}else if(t.mode==="back"){const i=Math.min(1,t.t/1.1),r=ce(t);t.x=t.bx+(r.x-t.bx)*le(i),t.y=t.by+(r.y-t.by)*le(i),i>=1&&(t.mode="form")}else t.mode==="leave"&&(t.y-=(120+t.t*600)*n);if(e.enemies=e.enemies.filter(t=>t.mode!=="leave"||t.y>-80),e.screen==="play"){if(e.diveT-=n,e.diveT<=0){e.diveT=o.dive*(.7+Math.random()*.6);const t=e.enemies.filter(i=>i.mode==="form");t.length&&a<o.divers&&Ue(t[Math.random()*t.length|0])}if(o.formFire&&(e.fireT-=n,e.fireT<=0)){e.fireT=o.formFire*(.7+Math.random()*.6);const t=e.enemies.filter(i=>i.mode==="form");if(t.length){const i=t[Math.random()*t.length|0];Ee(i.x,i.y+20,!1)}}if(e.droneT-=n,e.droneT<=0){e.droneT=9+Math.random()*6;const t=Math.random()<.5,i=410+Math.random()*70;for(let r=0;r<4;r++)e.drones.push({x:t?-30-r*36:d+30+r*36,y:i,vx:t?170:-170,ph:r})}}for(const t of e.drones)t.x+=t.vx*n,t.y+=Math.sin(e.time*4+t.ph)*30*n;e.drones=e.drones.filter(t=>t.x>-200&&t.x<d+200);for(const t of e.eshots)t.x+=t.vx*n,t.y+=t.vy*n;e.eshots=e.eshots.filter(t=>e.screen==="play"&&Math.abs(t.x-e.px)<14&&Math.abs(t.y-W)<16?(Te(),!1):t.y<S+10&&t.x>-10&&t.x<d+10);for(const t of e.bits)t.x+=t.vx*n,t.y+=t.vy*n,t.vx*=.96,t.vy*=.96,t.life-=n;e.bits=e.bits.filter(t=>t.life>0);for(const t of e.floats)t.y-=28*n,t.life-=n;e.floats=e.floats.filter(t=>t.life>0),e.screen==="intro"&&e.timer>2.2&&e.enemies.every(t=>t.mode!=="enter")&&kn(),e.screen==="clear"&&e.timer>2.3&&(e.ri++,e.ri>=D?Le():Ye()),e.screen==="over"&&e.timer>2.4&&Le()}function Xe(){l.setTransform(ue,0,0,ue,0,0),l.imageSmoothingEnabled=!1;const n=e.shake>0?(Math.random()-.5)*10*e.shake:0;l.translate(n,n*.6);const o=l.createLinearGradient(0,0,0,S);o.addColorStop(0,f.sky0),o.addColorStop(1,f.sky1),l.fillStyle=o,l.fillRect(-10,-10,d+20,S+20),Mn(458,470);for(const t of ze){const i=(Math.sin(e.time*3+t.tw)+1)/2;l.globalAlpha=.35+i*.45*(t.z/3),l.fillStyle=t.z===3?f.cream:f.star,l.fillRect(t.x|0,t.y|0,t.z===3?3:2,t.z===3?3:2)}if(l.globalAlpha=1,e.screen==="title"||e.screen==="result"){l.drawImage(E.ship[(e.time*8|0)%2],d/2-E.ship[0].width/2,W-E.ship[0].height/2),l.setTransform(1,0,0,1,0,0);return}for(const t of e.drones){const i=E.drone[(e.time*6|0)%2];l.drawImage(i,t.x-i.width/2,t.y-i.height/2)}const s=x(),a=e.tries>=2&&e.screen==="play";for(const t of e.enemies){const i=t.flash>0?E.flash[t.kind]:E.enemy[t.kind][(e.time*3+t.slot)%2|0];l.save(),l.translate(t.x,t.y),t.mode==="dive"&&l.rotate(Math.sin(t.t*6)*.25),l.drawImage(i,-i.width/2,-i.height/2),l.restore();const r=a&&s&&t.label===s.en,c=r?(Math.sin(e.time*10)+1)/2:0,h=t.lw+18,y=t.y+33;Ge(t.x-h/2,y-14,h,28,r?`rgba(255,207,58,${.25+c*.35})`:f.ink,r?f.yellow:ee[t.kind].pal.b,r?3:2,5),k(t.label,t.x,y+1,20,r?f.yellow:f.white,"center",!1)}for(const t of e.shots)l.fillStyle=f.yellow,l.fillRect(t.x-2,t.y-8,4,16),l.fillStyle=f.white,l.fillRect(t.x-1,t.y-8,2,8);for(const t of e.eshots){const i=(e.time*12|0)%2;l.fillStyle=i?f.pink:f.white,l.fillRect(t.x-2,t.y-6,4,12),l.fillRect(t.x-6,t.y-2,12,4)}if(e.screen!=="over"&&!(e.inv>0&&(e.time*12|0)%2)){const t=E.ship[(e.time*10|0)%2];l.drawImage(t,e.px-t.width/2,W-t.height/2)}for(const t of e.bits)l.globalAlpha=Math.min(1,t.life/t.max*1.5),l.fillStyle=t.color,l.fillRect(t.x|0,t.y|0,t.size,t.size);l.globalAlpha=1;for(const t of e.floats)l.globalAlpha=Math.min(1,t.life*2),k(t.text,t.x,t.y-34,22,t.color),t.sub&&k(t.sub,t.x,t.y-10,18,f.white);if(l.globalAlpha=1,Sn(),In(),e.screen==="intro"||e.screen==="clear"||e.screen==="over"){const t=Math.min(1,e.timer*4);l.globalAlpha=t,k(e.banner,d/2,470,52,e.screen==="over"?f.red:f.yellow),k(e.bannerSub,d/2,520,22,f.white),l.globalAlpha=1}l.setTransform(1,0,0,1,0,0)}function Mn(n,o){l.globalAlpha=.5;for(let t=-54;t<=54;t+=6)for(let i=-54;i<=54;i+=6){if(i*i+t*t>2916)continue;const c=i+t<-54*.3;l.fillStyle=c?"#3d4aa8":Math.abs(t+i*.3)<10?"#2c3690":"#232c78",l.fillRect(n+i,o+t,6,6)}l.fillStyle="#5a65c4";for(let t=-84;t<=84;t+=6){const i=Math.round(t*.22/6)*6;(Math.abs(t)>44||i>0)&&l.fillRect(n+t,o+i+4,6,6/2+1)}l.globalAlpha=1}function Sn(){l.fillStyle=f.ink,l.fillRect(0,0,d,de),l.fillStyle="#2b3373",l.fillRect(0,de-3,d,3),k("SCORE",14,22,13,f.mint,"left",!1),k(String(Math.round(e.shown)).padStart(5,"0"),72,23,20,f.white,"left",!1),k(`ROUND ${Math.min(e.ri+1,D)}/${D}`,d/2,23,17,f.yellow,"center",!1);for(let n=0;n<e.maxLives;n++){const o=n<e.lives?E.heart:E.heartOff;l.drawImage(o,d-16-(e.maxLives-n)*34,10)}e.combo>=2&&k(`${e.combo} COMBO`,14,S-54,18,f.orange,"left"),l.fillStyle=f.ink,l.fillRect(0,S-36,d,36),l.fillStyle="#2b3373",l.fillRect(0,S-36,d,2),k("← → 움직이기   스페이스 쏘기   R 다시 듣기",14,S-18,13,f.grey,"left",!1)}function In(){const n=B();if(!n)return;const{x:o,y:s,w:a,h:t}=J;Ge(o,s,a,t,"rgba(11,16,48,.92)",f.yellow,3,8);const i=n.kind==="meaning"?"이 뜻의 낱말을 쏘세요":n.kind==="listen"?"들린 낱말을 쏘세요":"문장 순서대로 쏘세요";k(i,o+16,s+18,14,f.mint,"left",!1),k(`${Math.min(e.ti+1,n.targets.length)} / ${n.targets.length}`,o+a-16,s+18,14,f.grey,"right",!1);const r=x();if(n.kind==="meaning")r&&k(r.ko,d/2,s+60,Ce(r.ko,40,a-40),f.cream);else if(n.kind==="listen")Tn(d/2-74,s+60),k("눌러서 다시 듣기 · R",d/2+60,s+61,20,f.cream,"center",!1);else{k(n.sentence.ko,d/2,s+44,Ce(n.sentence.ko,22,a-40),f.cream,"center",!1);const c=n.targets.map(w=>w.en),h=c.map(w=>Math.max(40,ne(w,20)+12)),y=10,m=h.reduce((w,T)=>w+T,0)+y*(c.length-1),p=Math.min(1,(a-30)/m);let g=d/2-m*p/2;c.forEach((w,T)=>{const u=h[T]*p;T<e.ti?k(w,g+u/2,s+78,20*p,f.yellow,"center",!1):(l.fillStyle=T===e.ti?f.yellow:f.grey,l.fillRect(g+2,s+88,u-4,3),T===e.ti&&(e.time*2|0)%2&&l.fillRect(g+u/2-1,s+68,3,16)),g+=u+y*p})}}const Ce=(n,o,s)=>Math.min(o,o*s/Math.max(1,ne(n,o)));function Tn(n,o){l.fillStyle=f.cream,l.fillRect(n-14,o-7,9,14),l.beginPath(),l.moveTo(n-6,o-7),l.lineTo(n+6,o-16),l.lineTo(n+6,o+16),l.lineTo(n-6,o+7),l.fill();const s=e.time*2%1;l.strokeStyle=f.cream,l.lineWidth=3;for(let a=0;a<3;a++)l.globalAlpha=Ln()?Math.max(0,1-Math.abs(s*3-a))*.9+.1:.4,l.beginPath(),l.arc(n+8,o,10+a*8,-.7,.7),l.stroke();l.globalAlpha=1}const Ln=()=>"speechSynthesis"in window&&speechSynthesis.speaking;function Y(){document.querySelectorAll(".grades button").forEach(a=>a.setAttribute("aria-checked",String(+a.dataset.grade===e.grade)));const n=b("lessons");n.replaceChildren();for(const a of I[e.grade]){const t=document.createElement("button");t.type="button",t.setAttribute("aria-pressed",String(e.picked[e.grade].includes(a.n))),t.innerHTML=`${a.n}단원<small></small>`,t.querySelector("small").textContent=a.title,t.title=a.title,t.addEventListener("click",()=>{const i=e.picked[e.grade];e.picked[e.grade]=i.includes(a.n)?i.filter(r=>r!==a.n):[...i,a.n].sort((r,c)=>r-c),z(),Y()}),n.append(t)}const o=e.picked[e.grade].length;b("pickCount").textContent=o?`${o}개 단원`:"단원을 하나 이상 골라요",b("allLessons").textContent=o===I[e.grade].length?"모두 지우기":"모두 고르기",b("start").disabled=!o;const s=e.best[String(e.grade)];b("best").textContent=s?`${e.grade}학년 최고 점수 ${s}`:""}document.querySelectorAll(".grades button").forEach(n=>n.addEventListener("click",()=>{e.grade=+n.dataset.grade,z(),Y()}));b("allLessons").addEventListener("click",()=>{const n=I[e.grade].map(o=>o.n);e.picked[e.grade]=e.picked[e.grade].length===n.length?[]:n,z(),Y()});b("start").addEventListener("click",()=>te());b("replay").addEventListener("click",()=>te());b("again").addEventListener("click",oe);b("btnSay").addEventListener("click",ye);b("btnHome").addEventListener("click",oe);const je=()=>b("btnMusic").classList.toggle("off",!e.music);b("btnMusic").addEventListener("click",()=>{e.music=!e.music,De(e.music),je(),z()});je();const _e={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",Space:"fire",ArrowUp:"fire",KeyZ:"fire",KeyJ:"fire"};window.addEventListener("keydown",n=>{const o=e.screen!=="title"&&e.screen!=="result";if(e.screen==="title"){(n.key==="3"||n.key==="4")&&(e.grade=+n.key,z(),Y()),n.key==="Enter"&&!(n.target instanceof HTMLButtonElement)&&te();return}if(n.code==="Escape"){oe();return}if(!o)return;const s=_e[n.code];s&&(e.keys.add(s),n.preventDefault()),n.code==="KeyR"&&ye(),n.code==="KeyM"&&b("btnMusic").click()});window.addEventListener("keyup",n=>{const o=_e[n.code];o&&e.keys.delete(o)});window.addEventListener("blur",()=>e.keys.clear());const Je=n=>{const o=v.getBoundingClientRect();return{x:(n.clientX-o.left)/o.width*d,y:(n.clientY-o.top)/o.height*S}};v.addEventListener("pointerdown",n=>{if(e.screen==="title"||e.screen==="result")return;const o=Je(n);if(o.y<J.y+J.h&&o.y>J.y){ye();return}v.setPointerCapture(n.pointerId),e.pointerX=o.x,e.firing=!0});v.addEventListener("pointermove",n=>{e.pointerX!==null&&(e.pointerX=Je(n).x)});const Ze=()=>{e.pointerX=null,e.firing=!1};v.addEventListener("pointerup",Ze);v.addEventListener("pointercancel",Ze);async function An(){try{await Promise.all([["700","SBAggroB"],["400","SBAggroM"]].map(async([n,o])=>{const s=new FontFace("Aggro",`url(./fonts/${o}.woff)`,{weight:n});document.fonts.add(s),await s.load()}))}catch{}}let We=performance.now();function Qe(n){const o=Math.min(.03333333333333333,(n-We)/1e3);We=n,Ve(o),Xe(),requestAnimationFrame(Qe)}Y();Oe();An().then(()=>{for(const n of e.enemies)n.lw=ne(n.label,20)});requestAnimationFrame(Qe);window.__omGame={getState:()=>({phase:e.screen==="title"?"menu":e.screen==="result"?e.ri>=D?"win":"lose":"playing",running:e.screen!=="title"&&e.screen!=="result",tick:e.frames,screen:e.screen,grade:e.grade,lessons:e.picked[e.grade],seed:e.seed,round:e.ri,kind:B()?.kind,target:x()?.en,ti:e.ti,score:e.score,lives:e.lives,px:Math.round(e.px),enemies:e.enemies.map(n=>({label:n.label,x:Math.round(n.x),y:Math.round(n.y),mode:n.mode}))}),getStats:()=>({rounds:e.rounds.map(n=>({kind:n.kind,labels:n.labels,targets:n.targets.map(o=>o.en)})),log:e.log}),sendAction:n=>{if(n.type==="start"&&(n.grade&&(e.grade=n.grade),n.lessons&&(e.picked[e.grade]=n.lessons),te(n.seed??7)),n.type==="autopilot"&&(e.autopilot=n.on??!0),n.type==="hit"){const o=e.enemies.find(s=>s.label===(n.label??x()?.en));o&&Fe(o)}if(n.type==="invincible"&&(e.inv=9999),n.type==="home"&&oe(),n.type==="advance"){for(let o=0;o<Math.round((n.seconds??1)*60);o++)Ve(1/60);Xe()}return!0},runSelfTests:()=>{const n=fn();return{ok:n.length===0,problems:n}}};
+</script>
+</body>
+</html>
