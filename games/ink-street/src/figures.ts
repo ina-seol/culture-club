@@ -192,7 +192,9 @@ export class Neighbour {
 export class Kid {
   g: SVGGElement;
   x = 0; y = 0; s = 1.75;
-  go = 0; // 0 서 있음 … 1 달림
+  go = 0; // 0 서 있음 … 1 달림 (1보다 크면 더 빨리 달림)
+  /** 공중에 떠 있으면 다리를 벌린 채 멈추고 팔을 올립니다 */
+  air = false;
   private phase = 0;
   private run = gait({ kind: 'run' });
   private legs: Limb[]; private shoes: SVGPathElement[]; private shirt: SVGPathElement; private shorts: SVGPathElement;
@@ -222,25 +224,26 @@ export class Kid {
   droop() { this.droopT = 0; }
 
   draw(dt: number, wind: number): number {
-    this.phase += (dt / this.run.period) * this.go;
+    if (!this.air) this.phase += (dt / this.run.period) * this.go;
+    const g1 = Math.min(1, this.go);
     const moved = this.speed * dt * this.go;
     this.x += moved;
     let hop = 0, droop = 0;
     if (this.hopT >= 0) { this.hopT += dt; const T = this.hopT; const k = (T % 0.45) / 0.45; hop = T < 0.9 ? 4 * k * (1 - k) * 11 : 0; if (T > 0.9) this.hopT = -1; }
     if (this.droopT >= 0) { this.droopT += dt; const T = this.droopT; droop = T < 0.3 ? ease(T / 0.3) : T < 1 ? 1 : 1 - ease((T - 1) / 0.4); if (T > 1.4) this.droopT = -1; }
     place(this.g, this.x, this.y - hop * this.s, 1, this.s);
-    const p = this.run.pose(this.phase, this.go);
+    const p = this.run.pose(this.phase, g1);
     const b = p.bob;
     p.feet.forEach((fo, i) => { this.legs[i].draw([p.hip, fo.knee, fo.ankle], [0.3, 0.8]); shoe(this.shoes[i], fo.ankle, fo.pitch); });
     this.g.insertBefore(this.legs[p.front].g, this.shorts); this.g.insertBefore(this.shoes[p.front], this.shorts);
     const hip = p.hip;
     // 몸을 조금 앞으로 기울여 달림
-    const lean = 4 * this.go;
+    const lean = 4 * g1;
     const sh: Vec = [41 + lean, 70 + b];
     this.shorts.setAttribute('d', `M${f(hip[0] - 6.6 + lean * 0.3)} ${f(hip[1] - 4)} L${f(hip[0] + 5.8 + lean * 0.3)} ${f(hip[1] - 4)} L${f(hip[0] + 6.4)} ${f(hip[1] + 4.4)} L${f(hip[0] + 0.4)} ${f(hip[1] + 4.6)} L${f(hip[0] - 0.4)} ${f(hip[1] + 1.8)} L${f(hip[0] - 1.2)} ${f(hip[1] + 4.6)} L${f(hip[0] - 7)} ${f(hip[1] + 4.4)}Z`);
     this.shirt.setAttribute('d', `M${f(sh[0] - 5.4)} ${f(sh[1] + 1)} Q${f(sh[0])} ${f(sh[1] - 1.8)} ${f(sh[0] + 5)} ${f(sh[1] + 1)} L${f(hip[0] + 6 + lean * 0.3)} ${f(hip[1] - 1)} L${f(hip[0] - 7 + lean * 0.3)} ${f(hip[1] - 1)}Z`);
     // 가방은 스프링으로 흔들림
-    const pk = this.packS.step(-this.go * 3 - wind * 1.2 + (hop ? -2 : 0), dt);
+    const pk = this.packS.step(-g1 * 3 - wind * 1.2 + (hop ? -2 : 0), dt);
     const px = sh[0] - 7 + pk * 0.3, py = sh[1] + 2;
     this.pack.setAttribute('d', `M${f(px)} ${f(py)} Q${f(px - 6)} ${f(py)} ${f(px - 6.6 + pk * 0.4)} ${f(py + 8)} L${f(px - 6 + pk * 0.5)} ${f(py + 15)} Q${f(px - 2)} ${f(py + 17)} ${f(px + 1)} ${f(py + 15)}Z`);
     this.packLine.setAttribute('d', `M${f(px - 5.4 + pk * 0.4)} ${f(py + 8)} L${f(px)} ${f(py + 8)}`);
@@ -256,12 +259,12 @@ export class Kid {
     this.cap.setAttribute('d', `M${f(cx - rx - 0.4)} ${f(cy - 1.4)} Q${f(cx - rx)} ${f(cy - ry - 2.6)} ${f(cx + 0.6)} ${f(cy - ry - 1.6)} Q${f(cx + rx + 0.4)} ${f(cy - ry - 1)} ${f(cx + rx + 0.4)} ${f(cy - 2)} L${f(cx + rx + 6)} ${f(cy - 1.2)} Q${f(cx + rx + 4.4)} ${f(cy + 0.4)} ${f(cx + rx)} ${f(cy - 0.4)} L${f(cx - rx - 0.4)} ${f(cy - 0.6)}Z`);
     // 팔: 다리와 반대로 흔들림. 깡충 뛸 때는 두 팔을 위로.
     const legSwing = (p.feet[0].ankle[0] - 40) / (this.run.stride / 2);
-    const up = hop > 0.5 ? 1 : 0;
-    const aF = this.swing[0].step((-legSwing * 40 * this.go + 6) * (1 - up) + up * 150, dt) * Math.PI / 180;
-    const aN = this.swing[1].step((legSwing * 40 * this.go - 4) * (1 - up) + up * 160, dt) * Math.PI / 180;
+    const up = hop > 0.5 || this.air ? 1 : 0;
+    const aF = this.swing[0].step((-legSwing * 40 * g1 + 6) * (1 - up) + up * 150, dt) * Math.PI / 180;
+    const aN = this.swing[1].step((legSwing * 40 * g1 - 4) * (1 - up) + up * 160, dt) * Math.PI / 180;
     const arm = (l: Limb, s: Vec, a: number) => {
       const e: Vec = [s[0] + 10 * Math.sin(a), s[1] + 10 * Math.cos(a)];
-      const bend = this.go > 0.3 ? 0.9 : 0.15;
+      const bend = g1 > 0.3 ? 0.9 : 0.15;
       l.draw([s, e, [e[0] + 9 * Math.sin(a + bend), e[1] + 9 * Math.cos(a + bend)]], [0.2, 0.5]);
     };
     arm(this.arms[0], [sh[0] - 1, sh[1] + 2], aF);

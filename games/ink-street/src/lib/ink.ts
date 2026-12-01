@@ -177,7 +177,8 @@ export function run(draw: (t: number, dt: number) => void): () => void {
     return () => {};
   }
   const frozen = q.has('t') ? Number(q.get('t')) : null;
-  const still = frozen !== null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 게임이라 '동작 줄이기' 설정이어도 멈추지 않습니다 (멈추면 진행이 안 됨)
+  const still = frozen !== null;
   const t0 = performance.now();
   let id = 0, prev = 0;
   const tick = (now: number) => {

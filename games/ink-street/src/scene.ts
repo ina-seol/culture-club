@@ -4,11 +4,13 @@ import { palette, applyPalette, nightTint, rgb, mix, toRGB, type Palette } from 
 import { pendulum, seeded, clamp, lerp, ease, smooth, type Pendulum } from './lib/motion.ts';
 import { Neighbour, Kid, type Look } from './figures.ts';
 import type { Stop } from './logic.ts';
+import { buildCourse, drawCourse, type Thing, type Star } from './course.ts';
 
 declare global { interface Element { setAttribute(qualifiedName: string, value: string | number): void } }
 
 export const W = 1200, H = 560, GROUND = 470;
-export const START = 1000, GAP = 560;
+// 이웃 사이가 넓어서 그 사이 길에서 달리고 점프합니다
+export const START = 1900, GAP = 1700, KID_STOP = 300;
 export const stopX = (i: number) => START + i * GAP;
 export const SP = 1.7; // 장면 펜 (PEN × 사람 크기)
 const SANS = '"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
@@ -219,7 +221,7 @@ export class Street {
   svg: SVGSVGElement; world: SVGGElement; glowW: SVGGElement; sky: SVGRectElement; skyStops: SVGStopElement[];
   stars: SVGGElement; moon: SVGPathElement; far: SVGGElement; clouds: SVGGElement;
   back!: SVGGElement; mid!: SVGGElement; front!: SVGGElement; defs: SVGDefsElement; filter: string; stripes: string;
-  kid!: Kid; visits: Visit[] = []; camX = 0; tau = 0.32; P: Palette = palette(0.32); endX = 0;
+  kid!: Kid; visits: Visit[] = []; things: Thing[] = []; pickups: Star[] = []; camX = 0; tau = 0.32; P: Palette = palette(0.32); endX = 0;
   private houses: House[] = []; private extras: SVGGElement[] = [];
   private streetPath!: SVGPathElement; private joints!: SVGPathElement; private plaza: SVGGElement | null = null;
   constructor(host: HTMLElement) {
@@ -278,7 +280,7 @@ export class Street {
     for (let x = -360; x < len; x += 140) j.push(`M${x + r(0, 40)} ${GROUND + 52 + r(0, 20)} q8 -2 16 0`);
     this.joints = P(this.mid, j.join(' '), SP * 0.5);
     // 시작 앞 풍경
-    this.extras.push(drawTree(this.back, 300, r), drawFence(this.back, 420, 640));
+    this.extras.push(drawTree(this.back, 300, r), drawFence(this.back, 420, 640), drawTree(this.back, 1150, r));
     stops.forEach((st, i) => {
       const x = stopX(i);
       const house = drawHouse(this.back, this.glowW, this.defs, i + seed, x, st, r);
@@ -287,8 +289,14 @@ export class Street {
       const npc = new Neighbour(this.front, look);
       npc.x = x; npc.y = GROUND + 4; npc.dir = -1; npc.s = look.kid ? 1.8 : 1.68;
       this.visits.push({ house, npc, look, x });
-      if (i < stops.length - 1) this.extras.push(i % 2 ? drawTree(this.back, x + GAP / 2 + 10, r) : drawFence(this.back, x + 170, x + GAP - 210));
+      if (i < stops.length - 1) this.extras.push(drawTree(this.back, x + GAP * (i % 2 ? 0.35 : 0.6), r), drawFence(this.back, x + GAP * (i % 2 ? 0.55 : 0.25), x + GAP * (i % 2 ? 0.55 : 0.25) + 240));
     });
+    // 길: 시작 → 첫 이웃, 이웃 → 다음 이웃, 마지막 이웃 → 광장
+    const segs: [number, number][] = [[360, stopX(0) - KID_STOP]];
+    for (let i = 1; i < stops.length; i++) segs.push([stopX(i - 1) - KID_STOP, stopX(i) - KID_STOP]);
+    segs.push([stopX(stops.length - 1) - KID_STOP, this.endX]);
+    const course = buildCourse(this.mid, segs, seed, GROUND);
+    this.things = course.things; this.pickups = course.stars;
     this.drawPlaza(this.endX + 330);
     this.kid = new Kid(this.front, this.stripes);
     this.kid.x = 360; this.kid.y = GROUND + 6;
@@ -310,7 +318,7 @@ export class Street {
   lanterns() { return this.houses.map((h) => h.lantern); }
 
   /** 매 프레임: 하늘색, 카메라, 사람들, 등불 */
-  draw(dt: number, wind: number, camTarget: number) {
+  draw(dt: number, wind: number, camTarget: number, rolling = false) {
     this.camX += (camTarget - this.camX) * Math.min(1, dt * 2.4);
     const P_ = (this.P = palette(this.tau));
     applyPalette(this.svg, P_);
@@ -344,6 +352,7 @@ export class Street {
       if (on) v.npc.draw(dt, wind);
     }
     if (this.plaza) (this.plaza as unknown as { lamp: SVGEllipseElement }).lamp.setAttribute('opacity', f(P_.lamp * 0.9));
+    drawCourse(this.things, this.pickups, dt, performance.now() / 1000, v0, v1, this.kid.x, GROUND, rolling);
     return this.kid.draw(dt, wind);
   }
 }
