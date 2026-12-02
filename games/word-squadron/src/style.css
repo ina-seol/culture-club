@@ -54,9 +54,9 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
 .panel {
   position: absolute; inset: 0;
-  padding: 6cqh 6cqw 4cqh;
+  padding: 4cqh 6cqw 3cqh;
   display: flex; flex-direction: column; align-items: center;
-  gap: 1.6cqh;
+  gap: 1.2cqh;
   background: rgb(11 16 48 / .86);
   text-align: center;
   font-size: 2.2cqh;
@@ -64,7 +64,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 }
 .eyebrow { margin: 0; color: var(--mint); letter-spacing: .3em; font-size: 1.8cqh; }
 h1, h2 { margin: 0; font-weight: 700; line-height: 1.05; color: var(--yellow); text-shadow: .5cqh .5cqh 0 var(--red), 1cqh 1cqh 0 #05071a; }
-h1 { font-size: 8.4cqh; }
+h1 { font-size: 7cqh; }
 h2 { font-size: 6.4cqh; }
 .sub { margin: 0 0 1cqh; color: var(--muted); }
 
@@ -75,7 +75,7 @@ h2 { font-size: 6.4cqh; }
 }
 .grades button[aria-checked="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--night); }
 .lessons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqh 1.6cqw; width: 100%; }
-.lessons button { min-width: 0; padding: .9cqh 0; font-size: 2cqh; text-align: center; }
+.lessons button { min-width: 0; padding: .6cqh 0; font-size: 2cqh; text-align: center; }
 .lessons button small { display: block; font-size: 1.4cqh; color: var(--muted); margin-top: .2cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .6cqw; }
 .lessons button[aria-pressed="true"] { border-color: var(--mint); background: #133a4a; }
 .lessons button[aria-pressed="true"] small { color: var(--mint); }
@@ -113,5 +113,35 @@ kbd { font: inherit; border: 1px solid var(--line); background: var(--night-2); 
 .review .ko { color: var(--muted); font-size: 1.7cqh; flex: 1; }
 .review .tag { color: var(--red); font-size: 1.5cqh; }
 .review li.sent { grid-column: 1 / -1; }
+
+/* 반 코드 · 이름 */
+.who { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2cqw; width: 100%; }
+.who label { min-width: 0; display: flex; flex-direction: column; gap: .5cqh; text-align: left; font-size: 1.7cqh; color: var(--muted); }
+.who input {
+  font: inherit; font-size: 2.4cqh; color: var(--paper); background: var(--night-2);
+  border: 2px solid var(--line); padding: .7cqh 2cqw; min-width: 0; width: 100%;
+}
+.who input:focus-visible { outline: none; border-color: var(--yellow); }
+.note { margin: 0; font-size: 1.6cqh; color: var(--muted); line-height: 1.5; }
+.note.warn { color: var(--orange); }
+.link.small { font-size: 1.6cqh; }
+
+/* 반 순위 */
+.rank { width: 100%; border: 2px solid var(--line); background: var(--night-2); padding: 1cqh 3cqw; text-align: left; }
+.rank-head { margin: 0 0 .6cqh; display: flex; justify-content: space-between; gap: 2cqw; font-size: 1.9cqh; }
+.rank-head b { color: var(--mint); font-weight: 400; }
+.rank-head span { color: var(--muted); font-size: 1.6cqh; }
+.ranklist { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .3cqh 4cqw; font-size: 1.9cqh; counter-reset: r; }
+.ranklist li { display: flex; gap: 1.6cqw; counter-increment: r; }
+.ranklist li::before { content: counter(r); color: var(--muted); min-width: 2.2ch; text-align: right; }
+.ranklist li:nth-child(-n+3)::before { color: var(--yellow); }
+.ranklist .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranklist .s { color: var(--yellow); }
+.ranklist li.me { color: var(--mint); }
+.ranklist li.me .n::after { content: " (나)"; font-size: 1.4cqh; }
+
+/* 반 QR */
+.qr canvas { width: min(56cqh, 84cqw); height: auto; aspect-ratio: 1; background: #fff; padding: 1.4cqh; image-rendering: pixelated; }
+.qr .hint { word-break: break-all; }
 
 @media (prefers-reduced-motion: reduce) { .go { transition: none; } }

@@ -25,14 +25,24 @@
       <button type="button" role="radio" data-grade="3">3학년</button>
       <button type="button" role="radio" data-grade="4">4학년</button>
     </div>
+    <div class="grades modes" role="radiogroup" aria-label="놀이 방법">
+      <button type="button" role="radio" data-mode="rounds">8라운드 작전</button>
+      <button type="button" role="radio" data-mode="fly">끝없는 비행</button>
+    </div>
     <div class="lessons" id="lessons" aria-label="단원"></div>
     <div class="row">
       <button type="button" class="link" id="allLessons">모두 고르기</button>
       <span class="count" id="pickCount"></span>
     </div>
+    <div class="who">
+      <label>반 코드<input id="room" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 3-2"></label>
+      <label>이름<input id="nick" maxlength="10" autocomplete="off" spellcheck="false" placeholder="별명이나 번호"></label>
+    </div>
+    <p class="note" id="whoNote">반 코드와 이름을 넣으면 우리 반 이번 주 순위에 올라가요. 실명 대신 별명이나 번호를 써요.</p>
     <button type="button" class="go" id="start">출격!</button>
-    <p class="keys"><kbd>←</kbd><kbd>→</kbd> 움직이기 <kbd>스페이스</kbd> 쏘기 <kbd>R</kbd> 다시 듣기 · 화면을 누른 채 움직여도 돼요</p>
+    <p class="keys" id="keys"></p>
     <p class="best" id="best"></p>
+    <button type="button" class="link small" id="showQr">선생님: 반 QR 띄우기</button>
   </section>
 
   <section class="panel result" id="result" hidden>
@@ -40,15 +50,28 @@
     <h2 id="resTitle"></h2>
     <dl class="stats">
       <div><dt>점수</dt><dd id="resScore"></dd></div>
-      <div><dt>한 번에 맞힘</dt><dd id="resFirst"></dd></div>
+      <div><dt id="resFirstLabel">한 번에 맞힘</dt><dd id="resFirst"></dd></div>
       <div><dt>최고 점수</dt><dd id="resBest"></dd></div>
     </dl>
+    <section class="rank" id="rank" hidden>
+      <p class="rank-head"><b id="rankTitle"></b><span id="rankNote"></span></p>
+      <ol class="ranklist" id="rankList"></ol>
+    </section>
     <p class="hint">낱말을 누르면 다시 들려줘요. <b>다시</b> 표시는 한 번에 못 맞힌 것이에요.</p>
     <ul class="review" id="review"></ul>
     <div class="row">
       <button type="button" class="link" id="again">단원 다시 고르기</button>
       <button type="button" class="go" id="replay">한 판 더</button>
     </div>
+  </section>
+
+  <section class="panel qr" id="qrPanel" hidden>
+    <p class="eyebrow">CLASS QR</p>
+    <h2 id="qrRoom"></h2>
+    <p class="sub">카메라로 찍으면 이 반 코드로 바로 열려요</p>
+    <canvas id="qrCanvas" width="600" height="600" aria-label="반 QR코드"></canvas>
+    <p class="hint" id="qrUrl"></p>
+    <button type="button" class="go" id="qrClose">닫기</button>
   </section>
 </main>
 <script type="module" src="./src/main.ts"></script>

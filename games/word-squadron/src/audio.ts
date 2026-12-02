@@ -32,6 +32,7 @@ function noise(dur: number, vol = 0.3, cut = 1800) {
 
 export const sfx = {
   shoot: () => tone('square', 880, 1320, 0.07, 0.12),
+  flap: () => tone('triangle', 440, 760, 0.09, 0.1),
   right: () => { [660, 880, 1175, 1568].forEach((f, i) => tone('square', f, f, 0.09, 0.16, i * 0.06)); noise(0.25, 0.25, 2400); },
   wrong: () => { tone('sawtooth', 220, 110, 0.22, 0.2); tone('square', 233, 117, 0.22, 0.1); },
   pop: () => { noise(0.18, 0.2, 3000); tone('square', 1200, 600, 0.08, 0.1); },

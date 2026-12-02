@@ -26,10 +26,10 @@ function shuffle<T>(a: T[], r: () => number): T[] { const b = a.slice(); for (le
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9']/g, '');
 export const tokens = (s: string) => s.split(/\s+/).filter(Boolean);
 
-interface PoolWord extends Word { lesson: number }
+export interface PoolWord extends Word { lesson: number }
 
 /** 고른 단원의 낱말. 6개가 안 되면 그 학년의 앞 단원 낱말로 채웁니다(복습). */
-function wordPool(grade: Grade, lessons: number[]): PoolWord[] {
+export function wordPool(grade: Grade, lessons: number[]): PoolWord[] {
   const seen = new Set<string>();
   const take = (ns: number[]) => {
     const out: PoolWord[] = [];
@@ -95,6 +95,18 @@ export function buildGame(grade: Grade, lessons: number[], seed: number): Round[
   return rounds;
 }
 
+export interface Gate { labels: string[]; answer: number; en: string; ko: string; listen: boolean }
+/** 끝없는 비행의 문 하나: 정답 1 + 뜻이 다른 오답 2, 최근에 나온 정답은 피합니다. */
+export function makeGate(pool: PoolWord[], r: () => number, recent: string[], listen: boolean): Gate {
+  const fresh = pool.filter((w) => !recent.includes(w.en));
+  const t = (fresh.length ? fresh : pool)[Math.floor(r() * (fresh.length || pool.length))];
+  const others = shuffle(pool.filter((w) => w.ko !== t.ko && norm(w.en) !== norm(t.en)), r);
+  const picks = [t];
+  for (const w of others) { if (picks.length >= 3) break; if (!picks.some((p) => p.ko === w.ko || norm(p.en) === norm(w.en))) picks.push(w); }
+  const labels = shuffle(picks.map((p) => p.en), r);
+  return { labels, answer: labels.indexOf(t.en), en: t.en, ko: t.ko, listen };
+}
+
 /** 모든 학년·단원(하나씩, 전부) 조합을 여러 시드로 만들어 보고 문제를 모읍니다. */
 export function selfTest(): string[] {
   const bad: string[] = [];
@@ -121,6 +133,15 @@ export function selfTest(): string[] {
           if (!R.targets.every((x) => x.ko)) bad.push(`${t}: missing meaning`);
         }
       });
+    }
+  }
+  // 끝없는 비행: 문마다 보기 3개, 정답 하나, 뜻이 겹치지 않음
+  for (const g of [3, 4] as Grade[]) for (const L of LESSONS[g]) {
+    const pool = wordPool(g, [L.n]), r = rng(L.n);
+    for (let i = 0; i < 40; i++) {
+      const gate = makeGate(pool, r, [], false);
+      const kos = gate.labels.map((l) => pool.find((w) => w.en === l)!.ko);
+      if (gate.labels.length !== 3 || gate.answer < 0 || new Set(kos).size !== 3) { bad.push(`fly G${g} L${L.n}: bad gate ${gate.labels.join('/')}`); break; }
     }
   }
   return bad;

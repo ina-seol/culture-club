@@ -1,8 +1,11 @@
 import './style.css';
 import { LESSONS, type Grade } from './data';
-import { buildGame, selfTest, ROUNDS, type Round, type Target } from './logic';
+import { buildGame, selfTest, wordPool, ROUNDS, type Round, type Target } from './logic';
+import { Fly, FIELD, PLANE_X, WALL_W, type FlyEvents } from './fly';
 import { makeSprites, C, KINDS } from './sprites';
 import { audio, sfx, speak, setMusic, isMusicOn } from './audio';
+import QRCode from 'qrcode';
+import { loadBoard, submitScore, cleanRoom, cleanName, weekKey, type Row, type GameMode } from './board';
 
 const $ = (id: string) => document.getElementById(id)!;
 const W = 540, H = 760, PY = 680, TOP = 44, PANEL = { x: 16, y: 52, w: 508, h: 100 };
@@ -10,7 +13,7 @@ const ROWS = [222, 326];
 const FONT = 'Aggro, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 
 // ---------- 저장 ----------
-type Saved = { grade: Grade; lessons: Record<string, number[]>; music: boolean; best: Record<string, number> };
+type Saved = { grade: Grade; lessons: Record<string, number[]>; music: boolean; best: Record<string, number>; room?: string; nick?: string; mode?: GameMode };
 const store = {
   get(): Partial<Saved> { try { return JSON.parse(localStorage.getItem('wordsquad:v1') || '{}') ?? {}; } catch { return {}; } },
   set(v: Saved) { try { localStorage.setItem('wordsquad:v1', JSON.stringify(v)); } catch { /* 저장 못 해도 괜찮음 */ } },
@@ -31,8 +34,12 @@ const S = {
   screen: 'title' as Screen, timer: 0, time: 0, frames: 0,
   grade: (saved.grade ?? 3) as Grade,
   picked: { 3: saved.lessons?.['3'] ?? [1, 2, 3], 4: saved.lessons?.['4'] ?? [1, 2, 3] } as Record<Grade, number[]>,
-  best: { 3: saved.best?.['3'] ?? 0, 4: saved.best?.['4'] ?? 0 } as Record<string, number>,
+  best: { ...(saved.best ?? {}) } as Record<string, number>,
+  mode: (saved.mode === 'fly' ? 'fly' : 'rounds') as GameMode, fly: null as Fly | null,
   music: saved.music ?? true,
+  // 반 코드는 QR 주소(?room=3-2)가 먼저, 없으면 지난번 값
+  room: cleanRoom(new URLSearchParams(location.search).get('room') ?? saved.room ?? ''),
+  nick: cleanName(saved.nick ?? ''),
   seed: 1, rounds: [] as Round[], ri: 0, ti: 0, tries: 0, roundMiss: 0,
   score: 0, shown: 0, combo: 0, lives: 3, maxLives: 3, inv: 0, shake: 0,
   px: W / 2, cool: 0, diveT: 3, fireT: 3, droneT: 6,
@@ -42,7 +49,9 @@ const S = {
 };
 const round = () => S.rounds[S.ri];
 const target = (): Target | undefined => round()?.targets[S.ti];
-const save = () => store.set({ grade: S.grade, lessons: { 3: S.picked[3], 4: S.picked[4] }, music: S.music, best: S.best });
+const save = () => store.set({ grade: S.grade, lessons: { 3: S.picked[3], 4: S.picked[4] }, music: S.music, best: S.best, room: S.room, nick: S.nick, mode: S.mode });
+/** 이 기기의 최고 점수 칸: 학년 · 놀이 방법마다 */
+const bestKey = () => (S.mode === 'fly' ? `f${S.grade}` : String(S.grade));
 
 // ---------- 캔버스 ----------
 const cv = $('cv') as HTMLCanvasElement;
@@ -100,7 +109,8 @@ function startGame(seed = (Date.now() % 100000) + 1) {
   S.maxLives = D().lives; S.lives = S.maxLives; S.inv = 0; S.px = W / 2;
   S.shots = []; S.eshots = []; S.bits = []; S.floats = []; S.drones = [];
   $('title').hidden = true; $('result').hidden = true; $('tools').hidden = false;
-  startRound();
+  S.fly = null;
+  if (S.mode === 'fly') startFly(seed); else startRound();
 }
 
 function startRound() {
@@ -137,6 +147,7 @@ function announce(first = false) {
   else if (R.kind === 'sentence' && first) speak(R.sentence!.en, 0.8);
 }
 function replay() {
+  if (S.mode === 'fly') { const c = S.fly?.current; if (c?.gate.listen && S.screen !== 'title') speak(c.gate.en, 0.72); return; }
   const R = round(); if (!R || (S.screen !== 'play' && S.screen !== 'intro')) return;
   if (R.kind === 'sentence') speak(R.sentence!.en, 0.75);
   else if (R.kind === 'listen' && target()) speak(target()!.en, 0.72);
@@ -214,14 +225,15 @@ function playerHit() {
 
 function finish() {
   S.screen = 'result';
-  const key = String(S.grade);
+  const key = bestKey(), flying = S.mode === 'fly';
   const isBest = S.score > (S.best[key] ?? 0);
   if (isBest) S.best[key] = S.score;
   save();
   const cleared = S.ri >= ROUNDS;
-  $('resEyebrow').textContent = cleared ? `${S.grade}학년 · ${ROUNDS}라운드 모두 통과` : `${S.grade}학년 · ${S.ri + 1}라운드에서 멈춤`;
-  $('resTitle').textContent = cleared ? (isBest ? '새 최고 기록!' : '임무 완료!') : '다시 출격해요!';
+  $('resEyebrow').textContent = flying ? `${S.grade}학년 · 끝없는 비행 · 문 ${S.fly?.passed ?? 0}개 통과` : cleared ? `${S.grade}학년 · ${ROUNDS}라운드 모두 통과` : `${S.grade}학년 · ${S.ri + 1}라운드에서 멈춤`;
+  $('resTitle').textContent = flying ? (isBest ? '새 최고 기록!' : '멋진 비행!') : cleared ? (isBest ? '새 최고 기록!' : '임무 완료!') : '다시 출격해요!';
   $('resScore').textContent = String(S.score);
+  $('resFirstLabel').textContent = flying ? '맞힌 문' : '한 번에 맞힘';
   const total = S.log.length;
   $('resFirst').textContent = `${S.log.filter((l) => l.ok).length} / ${total}`;
   $('resBest').textContent = String(S.best[key]);
@@ -236,6 +248,7 @@ function finish() {
     li.append(b); ul.append(li);
   }
   $('tools').hidden = true; $('result').hidden = false;
+  void postRank(S.score);
   ($('replay') as HTMLButtonElement).focus();
 }
 
@@ -282,6 +295,7 @@ function update(dt: number) {
   for (const s of stars) { s.y += s.z * 18 * dt * (S.screen === 'clear' ? 4 : 1); if (s.y > H) { s.y = -2; s.x = Math.random() * W; } }
   S.shown += (S.score - S.shown) * Math.min(1, dt * 8);
   if (S.screen === 'title' || S.screen === 'result') return;
+  if (S.mode === 'fly' && S.fly) { updateFly(dt); return; }
 
   const d = D();
   S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt); S.cool -= dt;
@@ -415,6 +429,7 @@ function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0);
     return;
   }
+  if (S.mode === 'fly' && S.fly) { drawFly(); g.setTransform(1, 0, 0, 1, 0, 0); return; }
 
   // 보너스 편대
   for (const dr of S.drones) { const im = SP.drone[(S.time * 6 | 0) % 2]; g.drawImage(im, dr.x - im.width / 2, dr.y - im.height / 2); }
@@ -490,13 +505,13 @@ function hud() {
   g.fillStyle = '#2b3373'; g.fillRect(0, TOP - 3, W, 3);
   text('SCORE', 14, 22, 13, C.mint, 'left', false);
   text(String(Math.round(S.shown)).padStart(5, '0'), 72, 23, 20, C.white, 'left', false);
-  text(`ROUND ${Math.min(S.ri + 1, ROUNDS)}/${ROUNDS}`, W / 2, 23, 17, C.yellow, 'center', false);
+  text(S.mode === 'fly' ? `GATE ${S.fly?.passed ?? 0}` : `ROUND ${Math.min(S.ri + 1, ROUNDS)}/${ROUNDS}`, W / 2, 23, 17, C.yellow, 'center', false);
   for (let i = 0; i < S.maxLives; i++) { const im = i < S.lives ? SP.heart : SP.heartOff; g.drawImage(im, W - 16 - (S.maxLives - i) * 34, 10); }
   if (S.combo >= 2) text(`${S.combo} COMBO`, 14, H - 54, 18, C.orange, 'left');
   // 아래 띠: 조작 안내 (오른쪽은 HTML 버튼 자리)
   g.fillStyle = C.ink; g.fillRect(0, H - 36, W, 36);
   g.fillStyle = '#2b3373'; g.fillRect(0, H - 36, W, 2);
-  text('← → 움직이기   스페이스 쏘기   R 다시 듣기', 14, H - 18, 13, C.grey, 'left', false);
+  text(S.mode === 'fly' ? '스페이스 · ↑ · 화면 누르기 = 날아오르기   R 다시 듣기' : '← → 움직이기   스페이스 쏘기   R 다시 듣기', 14, H - 18, 13, C.grey, 'left', false);
 }
 
 function panel() {
@@ -544,7 +559,8 @@ const speaking = () => 'speechSynthesis' in window && speechSynthesis.speaking;
 
 // ---------- 시작 화면 ----------
 function renderTitle() {
-  document.querySelectorAll<HTMLButtonElement>('.grades button').forEach((b) => b.setAttribute('aria-checked', String(+b.dataset.grade! === S.grade)));
+  document.querySelectorAll<HTMLButtonElement>('.grades button[data-grade]').forEach((b) => b.setAttribute('aria-checked', String(+b.dataset.grade! === S.grade)));
+  document.querySelectorAll<HTMLButtonElement>('.modes button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === S.mode)));
   const box = $('lessons'); box.replaceChildren();
   for (const L of LESSONS[S.grade]) {
     const b = document.createElement('button'); b.type = 'button';
@@ -562,9 +578,13 @@ function renderTitle() {
   $('allLessons').textContent = n === LESSONS[S.grade].length ? '모두 지우기' : '모두 고르기';
   ($('start') as HTMLButtonElement).disabled = !n;
   const best = S.best[String(S.grade)];
-  $('best').textContent = best ? `${S.grade}학년 최고 점수 ${best}` : '';
+  void best; void titleRank();
+  $('keys').innerHTML = S.mode === 'fly'
+    ? '<kbd>스페이스</kbd> 또는 <kbd>↑</kbd> · 화면 누르기 = 날아오르기 <kbd>R</kbd> 다시 듣기'
+    : '<kbd>←</kbd><kbd>→</kbd> 움직이기 <kbd>스페이스</kbd> 쏘기 <kbd>R</kbd> 다시 듣기 · 화면을 누른 채 움직여도 돼요';
 }
-document.querySelectorAll<HTMLButtonElement>('.grades button').forEach((b) => b.addEventListener('click', () => { S.grade = +b.dataset.grade! as Grade; save(); renderTitle(); }));
+document.querySelectorAll<HTMLButtonElement>('.grades button[data-grade]').forEach((b) => b.addEventListener('click', () => { S.grade = +b.dataset.grade! as Grade; save(); renderTitle(); }));
+document.querySelectorAll<HTMLButtonElement>('.modes button').forEach((b) => b.addEventListener('click', () => { S.mode = b.dataset.mode as GameMode; save(); renderTitle(); }));
 $('allLessons').addEventListener('click', () => { const all = LESSONS[S.grade].map((L) => L.n); S.picked[S.grade] = S.picked[S.grade].length === all.length ? [] : all; save(); renderTitle(); });
 $('start').addEventListener('click', () => startGame());
 $('replay').addEventListener('click', () => startGame());
@@ -575,17 +595,209 @@ const musicBtn = () => $('btnMusic').classList.toggle('off', !S.music);
 $('btnMusic').addEventListener('click', () => { S.music = !S.music; setMusic(S.music); musicBtn(); save(); });
 musicBtn();
 
+
+
+// ---------- 끝없는 비행 ----------
+const flyHurt = () => {
+  if (S.inv > 0 || S.screen !== 'play') return;
+  S.lives--; S.combo = 0; S.inv = 1.4; S.shake = 0.35; sfx.hurt();
+  burst(PLANE_X, S.fly!.y, C.orange, 30);
+  if (S.lives <= 0) { S.screen = 'over'; S.timer = 0; S.banner = 'GAME OVER'; S.bannerSub = `문 ${S.fly!.passed}개 통과!`; sfx.over(); }
+};
+const koOf = (en: string) => LESSONS[S.grade].flatMap((L) => L.words).find((w) => w.en === en)?.ko;
+const flyEvents: FlyEvents = {
+  right(w) {
+    S.combo++; const pts = 100 + Math.min(S.combo, 10) * 10; S.score += pts;
+    sfx.right(); speak(w.gate.en, 0.85);
+    S.log.push({ en: w.gate.en, ko: w.gate.ko, ok: true });
+    const gp = w.gaps[w.gate.answer];
+    burst(w.x + WALL_W / 2, (gp.y0 + gp.y1) / 2, C.mint, 18);
+    S.floats.push({ x: PLANE_X + 90, y: S.fly!.y + 10, text: `+${pts}`, color: C.yellow, life: 0.9 });
+  },
+  wrong(w, i) {
+    S.log.push({ en: w.gate.en, ko: w.gate.ko, ok: false });
+    const gp = w.gaps[i], wl = w.gate.labels[i];
+    S.floats.push({ x: w.x + 60, y: (gp.y0 + gp.y1) / 2, text: wl, sub: koOf(wl), color: C.red, life: 1.4 });
+    sfx.wrong(); flyHurt();
+  },
+  crash(w) { S.log.push({ en: w.gate.en, ko: w.gate.ko, ok: false }); flyHurt(); },
+  floor() { flyHurt(); },
+  next(w) { if (w?.gate.listen && S.screen === 'play') setTimeout(() => speak(w.gate.en, 0.8), 250); },
+};
+function startFly(seed: number) {
+  S.fly = new Fly(wordPool(S.grade, S.picked[S.grade]), seed, S.grade, flyEvents);
+  S.screen = 'intro'; S.timer = 0;
+  S.banner = '끝없는 비행'; S.bannerSub = '누르면 날아올라요 · 뜻에 맞는 문으로!';
+}
+function flap() {
+  const f = S.fly; if (!f || S.screen === 'over') return;
+  f.flap(); sfx.flap();
+  if (S.screen === 'intro') { S.screen = 'play'; S.timer = 0; const c = f.current; if (c?.gate.listen) speak(c.gate.en, 0.8); }
+}
+function updateFly(dt: number) {
+  S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt);
+  const f = S.fly!;
+  // 별은 옆으로 흘러갑니다 (위에서 아래로 흐른 만큼 되돌림)
+  for (const s of stars) { s.y -= s.z * 18 * dt; s.x -= s.z * (f.started ? f.speed / 6 : 8) * dt; if (s.x < 0) { s.x = W; s.y = Math.random() * H; } }
+  if (S.autopilot && S.screen !== 'over') { f.autopilot(); if (S.screen === 'intro') flap(); }
+  f.update(dt, S.screen === 'play');
+  for (const b of S.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= 0.96; b.vy *= 0.96; b.life -= dt; }
+  S.bits = S.bits.filter((b) => b.life > 0);
+  for (const fl of S.floats) { fl.y -= 28 * dt; fl.life -= dt; }
+  S.floats = S.floats.filter((fl) => fl.life > 0);
+  if (S.screen === 'over' && S.timer > 2.2) finish();
+}
+const GATE_COL = [C.mint, C.yellow, C.pink];
+function drawFly() {
+  const f = S.fly!;
+  for (const w of f.walls) {
+    const x = w.x;
+    const solid: [number, number][] = [];
+    let y = FIELD.top;
+    for (const gp of w.gaps) { solid.push([y, gp.y0]); y = gp.y1; }
+    solid.push([y, FIELD.bottom]);
+    for (const [a, b] of solid) {
+      g.fillStyle = w.flash > 0 && (S.time * 12 | 0) % 2 ? C.red : '#3a4cb0'; g.fillRect(x, a, WALL_W, b - a);
+      g.fillStyle = '#7d8cff'; g.fillRect(x, a, 4, b - a); g.fillRect(x + WALL_W - 4, a, 4, b - a);
+      g.fillStyle = '#2b3373';
+      for (let yy = a + 12; yy < b - 4; yy += 16) g.fillRect(x + 4, yy, WALL_W - 8, 3);
+    }
+    w.gaps.forEach((gp, i) => {
+      const cy = (gp.y0 + gp.y1) / 2, lab = w.gate.labels[i];
+      const lw = measure(lab, 19) + 18, cx = x + WALL_W / 2;
+      const res = w.done ? (i === w.gate.answer ? C.mint : i === w.hit ? C.red : '#3a4170') : GATE_COL[i];
+      box(cx - lw / 2, cy - 15, lw, 30, C.ink, res, w.done && i === w.gate.answer ? 4 : 2, 5);
+      text(lab, cx, cy + 1, 19, w.done && i !== w.gate.answer ? C.grey : C.white, 'center', false);
+    });
+  }
+  // 비행기 (오른쪽을 보고, 오르내림에 따라 기울어짐)
+  if (S.screen !== 'over' && !(S.inv > 0 && (S.time * 12 | 0) % 2)) {
+    const im = SP.ship[(S.time * 10 | 0) % 2];
+    g.save(); g.translate(PLANE_X, f.y); g.rotate(Math.PI / 2 + f.tilt);
+    g.drawImage(im, -im.width / 2, -im.height / 2); g.restore();
+  }
+  for (const b of S.bits) { g.globalAlpha = Math.min(1, b.life / b.max * 1.5); g.fillStyle = b.color; g.fillRect(b.x | 0, b.y | 0, b.size, b.size); }
+  g.globalAlpha = 1;
+  for (const fl of S.floats) {
+    g.globalAlpha = Math.min(1, fl.life * 2);
+    text(fl.text, fl.x, fl.y - 18, 22, fl.color);
+    if (fl.sub) text(fl.sub, fl.x, fl.y + 6, 18, C.white);
+  }
+  g.globalAlpha = 1;
+  hud();
+  // 위 칸: 지금 지날 문의 뜻 (네 번째 문마다 소리)
+  const { x, y, w, h } = PANEL;
+  box(x, y, w, h, 'rgba(11,16,48,.92)', C.yellow, 3, 8);
+  const c = f.current;
+  text(c?.gate.listen ? '들린 낱말의 문으로 날아가요' : '이 뜻의 문으로 날아가요', x + 16, y + 18, 14, C.mint, 'left', false);
+  text(`속도 ×${(f.speed / f.base).toFixed(1)}`, x + w - 16, y + 18, 14, C.grey, 'right', false);
+  if (c) {
+    if (c.gate.listen) { speaker(W / 2 - 74, y + 60); text('눌러서 다시 듣기 · R', W / 2 + 60, y + 61, 20, C.cream, 'center', false); }
+    else text(c.gate.ko, W / 2, y + 60, fitSize(c.gate.ko, 40, w - 40), C.cream);
+  }
+  if (S.screen === 'intro' || S.screen === 'over') {
+    g.globalAlpha = Math.min(1, S.timer * 4);
+    text(S.banner, W / 2, 440, 46, S.screen === 'over' ? C.red : C.yellow);
+    text(S.bannerSub, W / 2, 488, 21, C.white);
+    if (S.screen === 'intro') text('스페이스 · ↑ · 화면 누르기', W / 2, 524, 17, C.grey, 'center', false);
+    g.globalAlpha = 1;
+  }
+}
+
+// ---------- 반 순위판 ----------
+let boardCache: { key: string; rows: Row[] } | null = null;
+function drawRank(rows: Row[], me: string) {
+  const ol = $('rankList'); ol.replaceChildren();
+  for (const r of rows.slice(0, 10)) {
+    const li = document.createElement('li'); if (r.name === me) li.className = 'me';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = r.name;
+    const sc = document.createElement('span'); sc.className = 's'; sc.textContent = String(r.score);
+    li.append(n, sc); ol.append(li);
+  }
+  const mine = rows.findIndex((r) => r.name === me);
+  if (mine >= 10) { // 10등 밖이면 내 줄을 덧붙임
+    const li = document.createElement('li'); li.className = 'me'; li.style.counterSet = `r ${mine}`;
+    li.innerHTML = '<span class="n"></span><span class="s"></span>';
+    li.querySelector('.n')!.textContent = rows[mine].name; li.querySelector('.s')!.textContent = String(rows[mine].score);
+    ol.append(li);
+  }
+  if (!rows.length) { const li = document.createElement('li'); li.textContent = '아직 기록이 없어요. 첫 기록을 남겨 봐요!'; ol.append(li); }
+}
+async function postRank(score: number) {
+  const box = $('rank');
+  if (!S.room || !S.nick) { box.hidden = true; return; }
+  box.hidden = false;
+  $('rankTitle').textContent = `${S.room}반 이번 주 TOP 10 · ${S.mode === 'fly' ? '끝없는 비행' : '8라운드'}`;
+  $('rankNote').textContent = '기록을 올리는 중…';
+  $('rankList').replaceChildren();
+  try {
+    const r = await submitScore(S.room, S.nick, S.grade, S.mode, score);
+    $('rankNote').textContent = r.result === 'kept' ? `이번 주 내 최고 ${r.best}점은 그대로예요` : r.result === 'new' ? '순위판에 처음 올라갔어요!' : '이번 주 내 최고 기록이 바뀌었어요!';
+  } catch { $('rankNote').textContent = '기록을 올리지 못했어요 (인터넷 연결 확인)'; }
+  try {
+    const rows = await loadBoard(S.room, S.mode); boardCache = { key: S.room + weekKey() + S.mode, rows };
+    drawRank(rows, S.nick);
+  } catch { if (!$('rankNote').textContent?.includes('못했')) $('rankNote').textContent = '순위를 불러오지 못했어요'; }
+}
+/** 시작 화면 아래: 우리 반 이번 주 1~3등 */
+async function titleRank() {
+  const el = $('best');
+  const mine = S.best[bestKey()];
+  const base = mine ? `이 기기 ${S.grade}학년 ${S.mode === 'fly' ? '끝없는 비행' : '8라운드'} 최고 ${mine}점` : '';
+  el.textContent = base;
+  if (!S.room) return;
+  try {
+    const key = S.room + weekKey() + S.mode;
+    const rows = boardCache?.key === key ? boardCache.rows : await loadBoard(S.room, S.mode);
+    boardCache = { key, rows };
+    if (rows.length) el.textContent = `${S.room}반 이번 주 ${S.mode === 'fly' ? '비행' : '작전'} ` + rows.slice(0, 3).map((r, i) => `${i + 1}위 ${r.name} ${r.score}`).join(' · ');
+  } catch { /* 순위판이 없어도 게임은 그대로 */ }
+}
+function whoNote() {
+  const n = $('whoNote');
+  const ok = !!S.room && !!S.nick;
+  n.classList.toggle('warn', !!S.room && !S.nick);
+  n.textContent = ok ? `${S.room}반 순위에 「${S.nick}」(으)로 올라가요.` : S.room ? '이름(별명이나 번호)을 넣으면 순위에 올라가요.' : '반 코드와 이름을 넣으면 우리 반 이번 주 순위에 올라가요. 실명 대신 별명이나 번호를 써요.';
+}
+const roomIn = $('room') as HTMLInputElement, nickIn = $('nick') as HTMLInputElement;
+roomIn.value = S.room; nickIn.value = S.nick;
+roomIn.addEventListener('input', () => { S.room = cleanRoom(roomIn.value); save(); whoNote(); });
+roomIn.addEventListener('change', () => { roomIn.value = S.room; void titleRank(); });
+nickIn.addEventListener('input', () => { S.nick = cleanName(nickIn.value); save(); whoNote(); });
+nickIn.addEventListener('change', () => { nickIn.value = S.nick; });
+whoNote();
+
+// 선생님: 반 QR (이 주소 + ?room=반코드)
+$('showQr').addEventListener('click', async () => {
+  if (!S.room) { roomIn.focus(); $('whoNote').textContent = '반 코드를 먼저 넣어 주세요 (예: 3-2).'; $('whoNote').classList.add('warn'); return; }
+  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(S.room)}`;
+  await QRCode.toCanvas($('qrCanvas') as HTMLCanvasElement, url, { width: 600, margin: 1, color: { dark: '#0b1030', light: '#ffffff' } });
+  ($('qrCanvas') as HTMLCanvasElement).removeAttribute('style');
+  $('qrRoom').textContent = `${S.room}반`;
+  $('qrUrl').textContent = url;
+  $('title').hidden = true; $('qrPanel').hidden = false;
+});
+$('qrClose').addEventListener('click', () => { $('qrPanel').hidden = true; $('title').hidden = false; });
+
 // ---------- 입력 ----------
 const KEYMAP: Record<string, string> = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'fire', ArrowUp: 'fire', KeyZ: 'fire', KeyJ: 'fire' };
 window.addEventListener('keydown', (ev) => {
   const playing = S.screen !== 'title' && S.screen !== 'result';
   if (S.screen === 'title') {
+    if (ev.target instanceof HTMLInputElement) { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); return; }
+    if (!$('qrPanel').hidden) { if (ev.key === 'Escape') $('qrClose').click(); return; }
     if (ev.key === '3' || ev.key === '4') { S.grade = +ev.key as Grade; save(); renderTitle(); }
     if (ev.key === 'Enter' && !(ev.target instanceof HTMLButtonElement)) startGame();
     return;
   }
   if (ev.code === 'Escape') { goTitle(); return; }
   if (!playing) return;
+  if (S.mode === 'fly') {
+    if (['Space', 'ArrowUp', 'KeyW', 'KeyZ', 'KeyJ'].includes(ev.code)) { ev.preventDefault(); if (!ev.repeat) flap(); }
+    if (ev.code === 'KeyR') replay();
+    if (ev.code === 'KeyM') $('btnMusic').click();
+    return;
+  }
   const k = KEYMAP[ev.code];
   if (k) { S.keys.add(k); ev.preventDefault(); }
   if (ev.code === 'KeyR') replay();
@@ -598,6 +810,7 @@ cv.addEventListener('pointerdown', (ev) => {
   if (S.screen === 'title' || S.screen === 'result') return;
   const p = logical(ev);
   if (p.y < PANEL.y + PANEL.h && p.y > PANEL.y) { replay(); return; }
+  if (S.mode === 'fly') { flap(); return; }
   cv.setPointerCapture(ev.pointerId);
   S.pointerX = p.x; S.firing = true;
 });
@@ -632,7 +845,7 @@ window.__omGame = {
     phase: S.screen === 'title' ? 'menu' : S.screen === 'result' ? (S.ri >= ROUNDS ? 'win' : 'lose') : 'playing',
     running: S.screen !== 'title' && S.screen !== 'result', tick: S.frames, screen: S.screen,
     grade: S.grade, lessons: S.picked[S.grade], seed: S.seed, round: S.ri, kind: round()?.kind, target: target()?.en, ti: S.ti,
-    score: S.score, lives: S.lives, px: Math.round(S.px), enemies: S.enemies.map((e) => ({ label: e.label, x: Math.round(e.x), y: Math.round(e.y), mode: e.mode })),
+    score: S.score, lives: S.lives, px: Math.round(S.px), mode: S.mode, fly: S.fly && { y: Math.round(S.fly.y), passed: S.fly.passed, speed: Math.round(S.fly.speed), gate: S.fly.current?.gate }, enemies: S.enemies.map((e) => ({ label: e.label, x: Math.round(e.x), y: Math.round(e.y), mode: e.mode })),
   }),
   getStats: () => ({ rounds: S.rounds.map((r) => ({ kind: r.kind, labels: r.labels, targets: r.targets.map((t) => t.en) })), log: S.log }),
   sendAction: (a: { type: string; grade?: Grade; lessons?: number[]; seed?: number; on?: boolean; label?: string; seconds?: number }) => {
@@ -641,6 +854,8 @@ window.__omGame = {
     if (a.type === 'hit') { const e = S.enemies.find((x) => x.label === (a.label ?? target()?.en)); if (e) hitEnemy(e); }
     if (a.type === 'invincible') S.inv = 9999;
     if (a.type === 'home') goTitle();
+    if (a.type === 'mode') { S.mode = (a.label === 'fly' ? 'fly' : 'rounds'); renderTitle(); }
+    if (a.type === 'flap') flap();
     // 화면이 가려져 있어도 시험할 수 있게 시간을 직접 흘립니다
     if (a.type === 'advance') { for (let i = 0; i < Math.round((a.seconds ?? 1) * 60); i++) update(1 / 60); draw(); }
     return true;
