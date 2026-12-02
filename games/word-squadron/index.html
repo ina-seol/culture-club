@@ -24,6 +24,8 @@
     <div class="grades" role="radiogroup" aria-label="학년">
       <button type="button" role="radio" data-grade="3">3학년</button>
       <button type="button" role="radio" data-grade="4">4학년</button>
+      <button type="button" role="radio" data-grade="5">5학년</button>
+      <button type="button" role="radio" data-grade="6">6학년</button>
     </div>
     <div class="grades modes" role="radiogroup" aria-label="놀이 방법">
       <button type="button" role="radio" data-mode="rounds">8라운드 작전</button>
@@ -35,14 +37,13 @@
       <span class="count" id="pickCount"></span>
     </div>
     <div class="who">
-      <label>반 코드<input id="room" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 3-2"></label>
-      <label>이름<input id="nick" maxlength="10" autocomplete="off" spellcheck="false" placeholder="별명이나 번호"></label>
+      <label>이름 (순위판에 보여요)<input id="nick" maxlength="10" autocomplete="off" spellcheck="false" placeholder="예: 3-2 민트"></label>
     </div>
-    <p class="note" id="whoNote">반 코드와 이름을 넣으면 우리 반 이번 주 순위에 올라가요. 실명 대신 별명이나 번호를 써요.</p>
+    <p class="note" id="whoNote"></p>
     <button type="button" class="go" id="start">출격!</button>
     <p class="keys" id="keys"></p>
     <p class="best" id="best"></p>
-    <button type="button" class="link small" id="showQr">선생님: 반 QR 띄우기</button>
+    <button type="button" class="link small" id="showQr">선생님: 접속 QR 띄우기</button>
   </section>
 
   <section class="panel result" id="result" hidden>
@@ -66,9 +67,9 @@
   </section>
 
   <section class="panel qr" id="qrPanel" hidden>
-    <p class="eyebrow">CLASS QR</p>
+    <p class="eyebrow">SCAN &amp; PLAY</p>
     <h2 id="qrRoom"></h2>
-    <p class="sub">카메라로 찍으면 이 반 코드로 바로 열려요</p>
+    <p class="sub">카메라로 찍으면 바로 열려요</p>
     <canvas id="qrCanvas" width="600" height="600" aria-label="반 QR코드"></canvas>
     <p class="hint" id="qrUrl"></p>
     <button type="button" class="go" id="qrClose">닫기</button>

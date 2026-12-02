@@ -1,11 +1,11 @@
 import './style.css';
-import { LESSONS, type Grade } from './data';
+import { LESSONS, GRADES, type Grade } from './data';
 import { buildGame, selfTest, wordPool, ROUNDS, type Round, type Target } from './logic';
 import { Fly, FIELD, PLANE_X, WALL_W, type FlyEvents } from './fly';
 import { makeSprites, C, KINDS } from './sprites';
 import { audio, sfx, speak, setMusic, isMusicOn } from './audio';
 import QRCode from 'qrcode';
-import { loadBoard, submitScore, cleanRoom, cleanName, weekKey, type Row, type GameMode } from './board';
+import { loadBoard, submitScore, cleanName, weekKey, type Row, type GameMode } from './board';
 
 const $ = (id: string) => document.getElementById(id)!;
 const W = 540, H = 760, PY = 680, TOP = 44, PANEL = { x: 16, y: 52, w: 508, h: 100 };
@@ -13,7 +13,7 @@ const ROWS = [222, 326];
 const FONT = 'Aggro, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 
 // ---------- 저장 ----------
-type Saved = { grade: Grade; lessons: Record<string, number[]>; music: boolean; best: Record<string, number>; room?: string; nick?: string; mode?: GameMode };
+type Saved = { grade: Grade; lessons: Record<string, number[]>; music: boolean; best: Record<string, number>; nick?: string; mode?: GameMode };
 const store = {
   get(): Partial<Saved> { try { return JSON.parse(localStorage.getItem('wordsquad:v1') || '{}') ?? {}; } catch { return {}; } },
   set(v: Saved) { try { localStorage.setItem('wordsquad:v1', JSON.stringify(v)); } catch { /* 저장 못 해도 괜찮음 */ } },
@@ -33,12 +33,10 @@ interface Log { en: string; ko: string; ok: boolean; sentence?: boolean }
 const S = {
   screen: 'title' as Screen, timer: 0, time: 0, frames: 0,
   grade: (saved.grade ?? 3) as Grade,
-  picked: { 3: saved.lessons?.['3'] ?? [1, 2, 3], 4: saved.lessons?.['4'] ?? [1, 2, 3] } as Record<Grade, number[]>,
+  picked: Object.fromEntries(GRADES.map((n) => [n, saved.lessons?.[String(n)] ?? [1, 2, 3]])) as Record<Grade, number[]>,
   best: { ...(saved.best ?? {}) } as Record<string, number>,
   mode: (saved.mode === 'fly' ? 'fly' : 'rounds') as GameMode, fly: null as Fly | null,
   music: saved.music ?? true,
-  // 반 코드는 QR 주소(?room=3-2)가 먼저, 없으면 지난번 값
-  room: cleanRoom(new URLSearchParams(location.search).get('room') ?? saved.room ?? ''),
   nick: cleanName(saved.nick ?? ''),
   seed: 1, rounds: [] as Round[], ri: 0, ti: 0, tries: 0, roundMiss: 0,
   score: 0, shown: 0, combo: 0, lives: 3, maxLives: 3, inv: 0, shake: 0,
@@ -49,7 +47,7 @@ const S = {
 };
 const round = () => S.rounds[S.ri];
 const target = (): Target | undefined => round()?.targets[S.ti];
-const save = () => store.set({ grade: S.grade, lessons: { 3: S.picked[3], 4: S.picked[4] }, music: S.music, best: S.best, room: S.room, nick: S.nick, mode: S.mode });
+const save = () => store.set({ grade: S.grade, lessons: { ...S.picked }, music: S.music, best: S.best, nick: S.nick, mode: S.mode });
 /** 이 기기의 최고 점수 칸: 학년 · 놀이 방법마다 */
 const bestKey = () => (S.mode === 'fly' ? `f${S.grade}` : String(S.grade));
 
@@ -578,7 +576,7 @@ function renderTitle() {
   $('allLessons').textContent = n === LESSONS[S.grade].length ? '모두 지우기' : '모두 고르기';
   ($('start') as HTMLButtonElement).disabled = !n;
   const best = S.best[String(S.grade)];
-  void best; void titleRank();
+  void best; void titleRank(); if (typeof whoNote === 'function') whoNote();
   $('keys').innerHTML = S.mode === 'fly'
     ? '<kbd>스페이스</kbd> 또는 <kbd>↑</kbd> · 화면 누르기 = 날아오르기 <kbd>R</kbd> 다시 듣기'
     : '<kbd>←</kbd><kbd>→</kbd> 움직이기 <kbd>스페이스</kbd> 쏘기 <kbd>R</kbd> 다시 듣기 · 화면을 누른 채 움직여도 돼요';
@@ -725,55 +723,52 @@ function drawRank(rows: Row[], me: string) {
 }
 async function postRank(score: number) {
   const box = $('rank');
-  if (!S.room || !S.nick) { box.hidden = true; return; }
+  if (!S.nick) { box.hidden = true; return; }
   box.hidden = false;
-  $('rankTitle').textContent = `${S.room}반 이번 주 TOP 10 · ${S.mode === 'fly' ? '끝없는 비행' : '8라운드'}`;
+  $('rankTitle').textContent = `${S.grade}학년 이번 주 TOP 10 · ${S.mode === 'fly' ? '끝없는 비행' : '8라운드'}`;
   $('rankNote').textContent = '기록을 올리는 중…';
   $('rankList').replaceChildren();
   try {
-    const r = await submitScore(S.room, S.nick, S.grade, S.mode, score);
+    const r = await submitScore(S.nick, S.grade, S.mode, score);
     $('rankNote').textContent = r.result === 'kept' ? `이번 주 내 최고 ${r.best}점은 그대로예요` : r.result === 'new' ? '순위판에 처음 올라갔어요!' : '이번 주 내 최고 기록이 바뀌었어요!';
   } catch { $('rankNote').textContent = '기록을 올리지 못했어요 (인터넷 연결 확인)'; }
   try {
-    const rows = await loadBoard(S.room, S.mode); boardCache = { key: S.room + weekKey() + S.mode, rows };
+    const rows = await loadBoard(S.mode, S.grade); boardCache = { key: boardKey(), rows };
     drawRank(rows, S.nick);
   } catch { if (!$('rankNote').textContent?.includes('못했')) $('rankNote').textContent = '순위를 불러오지 못했어요'; }
 }
-/** 시작 화면 아래: 우리 반 이번 주 1~3등 */
+const boardKey = () => `${weekKey()}_${S.mode}_${S.grade}`;
+/** 시작 화면 아래: 우리 학년 이번 주 1~3등 */
 async function titleRank() {
   const el = $('best');
   const mine = S.best[bestKey()];
-  const base = mine ? `이 기기 ${S.grade}학년 ${S.mode === 'fly' ? '끝없는 비행' : '8라운드'} 최고 ${mine}점` : '';
-  el.textContent = base;
-  if (!S.room) return;
+  el.textContent = mine ? `이 기기 ${S.grade}학년 ${S.mode === 'fly' ? '끝없는 비행' : '8라운드'} 최고 ${mine}점` : '';
   try {
-    const key = S.room + weekKey() + S.mode;
-    const rows = boardCache?.key === key ? boardCache.rows : await loadBoard(S.room, S.mode);
+    const key = boardKey();
+    const rows = boardCache?.key === key ? boardCache.rows : await loadBoard(S.mode, S.grade);
     boardCache = { key, rows };
-    if (rows.length) el.textContent = `${S.room}반 이번 주 ${S.mode === 'fly' ? '비행' : '작전'} ` + rows.slice(0, 3).map((r, i) => `${i + 1}위 ${r.name} ${r.score}`).join(' · ');
+    if (rows.length) el.textContent = `${S.grade}학년 이번 주 ${S.mode === 'fly' ? '비행' : '작전'} ` + rows.slice(0, 3).map((r, i) => `${i + 1}위 ${r.name} ${r.score}`).join(' · ');
   } catch { /* 순위판이 없어도 게임은 그대로 */ }
 }
 function whoNote() {
   const n = $('whoNote');
-  const ok = !!S.room && !!S.nick;
-  n.classList.toggle('warn', !!S.room && !S.nick);
-  n.textContent = ok ? `${S.room}반 순위에 「${S.nick}」(으)로 올라가요.` : S.room ? '이름(별명이나 번호)을 넣으면 순위에 올라가요.' : '반 코드와 이름을 넣으면 우리 반 이번 주 순위에 올라가요. 실명 대신 별명이나 번호를 써요.';
+  n.classList.remove('warn');
+  n.textContent = S.nick
+    ? `${S.grade}학년 이번 주 순위에 「${S.nick}」(으)로 올라가요. 같은 이름은 한 사람으로 쳐요.`
+    : '이름을 넣으면 우리 학년 이번 주 순위에 올라가요. 실명 대신 별명이나 반·번호를 써요 (예: 3-2 민트).';
 }
-const roomIn = $('room') as HTMLInputElement, nickIn = $('nick') as HTMLInputElement;
-roomIn.value = S.room; nickIn.value = S.nick;
-roomIn.addEventListener('input', () => { S.room = cleanRoom(roomIn.value); save(); whoNote(); });
-roomIn.addEventListener('change', () => { roomIn.value = S.room; void titleRank(); });
+const nickIn = $('nick') as HTMLInputElement;
+nickIn.value = S.nick;
 nickIn.addEventListener('input', () => { S.nick = cleanName(nickIn.value); save(); whoNote(); });
 nickIn.addEventListener('change', () => { nickIn.value = S.nick; });
 whoNote();
 
-// 선생님: 반 QR (이 주소 + ?room=반코드)
+// 선생님: 접속 QR (이 게임 주소)
 $('showQr').addEventListener('click', async () => {
-  if (!S.room) { roomIn.focus(); $('whoNote').textContent = '반 코드를 먼저 넣어 주세요 (예: 3-2).'; $('whoNote').classList.add('warn'); return; }
-  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(S.room)}`;
+  const url = `${location.origin}${location.pathname}`;
   await QRCode.toCanvas($('qrCanvas') as HTMLCanvasElement, url, { width: 600, margin: 1, color: { dark: '#0b1030', light: '#ffffff' } });
   ($('qrCanvas') as HTMLCanvasElement).removeAttribute('style');
-  $('qrRoom').textContent = `${S.room}반`;
+  $('qrRoom').textContent = '낱말 비행대';
   $('qrUrl').textContent = url;
   $('title').hidden = true; $('qrPanel').hidden = false;
 });
@@ -786,7 +781,7 @@ window.addEventListener('keydown', (ev) => {
   if (S.screen === 'title') {
     if (ev.target instanceof HTMLInputElement) { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); return; }
     if (!$('qrPanel').hidden) { if (ev.key === 'Escape') $('qrClose').click(); return; }
-    if (ev.key === '3' || ev.key === '4') { S.grade = +ev.key as Grade; save(); renderTitle(); }
+    if (['3', '4', '5', '6'].includes(ev.key)) { S.grade = +ev.key as Grade; save(); renderTitle(); }
     if (ev.key === 'Enter' && !(ev.target instanceof HTMLButtonElement)) startGame();
     return;
   }

@@ -10,7 +10,7 @@
     "test": "node --test tests/*.test.mjs",
     "backup": "node server/backup.mjs",
     "build:cloud": "node scripts/build-cloud.mjs",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-culture-club \"node --test firebase/tests/*.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-culture-club \"node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./firebase/tests/gh-annotations.mjs --test-reporter-destination=stdout firebase/tests/*.test.mjs\""
   },
   "dependencies": {
     "firebase": "^13.3.0",

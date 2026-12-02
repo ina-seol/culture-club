@@ -1,5 +1,5 @@
 // 한 판(8라운드)을 시드로 고정해서 만듭니다. 화면과 상관없이 점검할 수 있게 순수 함수만 둡니다.
-import { LESSONS, KO, WORD_SKIP, type Grade, type Word } from './data';
+import { LESSONS, KO, WORD_SKIP, GRADES, type Grade, type Word } from './data';
 
 export type Kind = 'meaning' | 'listen' | 'sentence';
 export interface Target { en: string; ko: string; lesson: number }
@@ -110,7 +110,7 @@ export function makeGate(pool: PoolWord[], r: () => number, recent: string[], li
 /** 모든 학년·단원(하나씩, 전부) 조합을 여러 시드로 만들어 보고 문제를 모읍니다. */
 export function selfTest(): string[] {
   const bad: string[] = [];
-  for (const g of [3, 4] as Grade[]) {
+  for (const g of GRADES) {
     const all = LESSONS[g].map((L) => L.n);
     const combos = [...all.map((n) => [n]), all, all.slice(0, 3)];
     for (const ls of combos) for (const seed of [1, 7, 42]) {
@@ -136,7 +136,7 @@ export function selfTest(): string[] {
     }
   }
   // 끝없는 비행: 문마다 보기 3개, 정답 하나, 뜻이 겹치지 않음
-  for (const g of [3, 4] as Grade[]) for (const L of LESSONS[g]) {
+  for (const g of GRADES) for (const L of LESSONS[g]) {
     const pool = wordPool(g, [L.n]), r = rng(L.n);
     for (let i = 0; i < 40; i++) {
       const gate = makeGate(pool, r, [], false);
