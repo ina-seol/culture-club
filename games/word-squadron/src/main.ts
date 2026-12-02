@@ -731,7 +731,11 @@ async function postRank(score: number) {
   try {
     const r = await submitScore(S.nick, S.grade, S.mode, score);
     $('rankNote').textContent = r.result === 'kept' ? `이번 주 내 최고 ${r.best}점은 그대로예요` : r.result === 'new' ? '순위판에 처음 올라갔어요!' : '이번 주 내 최고 기록이 바뀌었어요!';
-  } catch { $('rankNote').textContent = '기록을 올리지 못했어요 (인터넷 연결 확인)'; }
+  } catch (e) {
+    // 403 = 순위판 규칙이 아직 열리지 않음 (선생님이 Firebase에 규칙을 올리면 열림)
+    if (String((e as Error).message) === '403') { $('rankNote').textContent = '순위판은 곧 열려요 (준비 중)'; $('rankList').replaceChildren(); return; }
+    $('rankNote').textContent = '기록을 올리지 못했어요 (인터넷 연결 확인)';
+  }
   try {
     const rows = await loadBoard(S.mode, S.grade); boardCache = { key: boardKey(), rows };
     drawRank(rows, S.nick);
