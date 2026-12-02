@@ -77,7 +77,7 @@ footer{display:flex;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;ma
 #teacher-status{min-height:22px;color:#9cf4d3}
 @media(max-width:550px){#intro .intro-content{padding:16px 7px;background-position:center}#intro-home{padding:12px 10px}#intro-home .intro-actions button{font-size:14px;padding-inline:9px}.intro-label{font-size:13px}}
 
-#share-qr{display:block;width:min(100%,360px);height:auto;margin:14px auto;image-rendering:pixelated}.dpad{flex-wrap:wrap}#practice kbd{font:inherit;opacity:.74}#intro .settings label:has(#player){grid-column:1/-1}@media(min-width:550px){#intro .settings label:has(#player){grid-column:2;grid-row:3}}</style></head><body><main>
+#share-qr{display:block;width:min(100%,360px);height:auto;margin:14px auto;image-rendering:pixelated}.dpad{flex-wrap:wrap}#practice kbd{font:inherit;opacity:.74}#intro .settings label:has(#player){grid-column:1/-1}@media(min-width:550px){#intro .settings label:has(#player){grid-column:2;grid-row:3}}#round-art{padding:0;width:min(94vw,630px);max-width:none;border:4px solid #ffce64;background:repeating-conic-gradient(from 45deg at 22% 65%,#31254e 0 15deg,#251a40 15deg 31deg)}#round-art::backdrop{background:#100d25cc}.result-stage{display:flex;align-items:center;justify-content:center;gap:12px;padding:24px 14px}.result-stage canvas{width:35%;image-rendering:pixelated}.result-stage h2{font-size:clamp(27px,5vw,46px);color:#ffdc48;text-shadow:3px 3px #a64155;margin:4px 0}.result-stage small{color:#81efdf}</style></head><body><main>
 <header><h1>스트리트 워드 파이터</h1><button id="manage">내 학습 자료</button></header>
 <div class="match-settings"><span id="match-label"></span><button id="settings-open">단원 선택</button><button id="start">새 대전</button></div>
 <div class="arena"><canvas id="stage" tabindex="-1" width="440" height="155" aria-label="두 캐릭터가 마주 보는 픽셀 아트 대전 화면"></canvas><div class="hud"><aside><span id="meLabel">나 · 100</span><progress id="me" max="100" value="100" aria-label="내 체력"></progress></aside><strong id="round">ROUND 1</strong><aside><span id="cpuLabel">라이벌 · 100</span><progress id="cpu" max="100" value="100" aria-label="라이벌 체력"></progress></aside></div></div>
@@ -101,7 +101,7 @@ footer{display:flex;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;ma
 <div class="teacher-actions"><button class="primary" type="submit">자료 추가</button><button type="button" id="teacher-upload">TXT·JSON 가져오기</button></div></form>
 <section class="teacher-share"><h3>학생용 게임 배포</h3><p>링크나 QR을 게시판에 공유하세요. 학생이 열면 선택한 자료로 시작할 수 있어요.</p><label>배포할 자료<select id="share-deck"></select></label><button type="button" id="export-game">수업 링크와 QR 만들기</button><div id="share-result" hidden><label>학생용 링크<input id="share-url" type="url" readonly></label><div class="teacher-actions"><button type="button" id="copy-link">링크 복사</button><button type="button" id="save-qr">QR 이미지 저장</button></div><canvas id="share-qr" role="img" aria-label="학생용 수업 QR 코드"></canvas></div></section>
 <p id="teacher-status" role="status"></p><form method="dialog"><button>닫기</button></form></dialog>
-<dialog id="library"><h2>내 학습 자료</h2><p>UTF-8 TXT 또는 JSON 파일을 추가하면 이 브라우저에서 사용할 수 있어요. TXT는 한 줄에 하나씩 적어 주세요.</p><pre>apple
+<dialog id="round-art" aria-labelledby="round-title"><div class="result-stage"><canvas id="result-fighter" width="112" height="94" aria-hidden="true"></canvas><div><small id="result-number"></small><h2 id="round-title"></h2><p id="result-note"></p><button class="primary" id="result-next"></button></div></div></dialog><dialog id="library"><h2>내 학습 자료</h2><p>UTF-8 TXT 또는 JSON 파일을 추가하면 이 브라우저에서 사용할 수 있어요. TXT는 한 줄에 하나씩 적어 주세요.</p><pre>apple
 go straight
 I like apples.</pre><p>JSON의 <code>words</code>에는 단어와 짧은 구를, <code>sentences</code>에는 문장을 넣으세요. 스펠링 문제로 출제하려면 <code>meanings</code>에 영어 단어와 한국어 뜻을 함께 적으세요.</p><button id="template">JSON 예시 다운로드</button><p><label for="upload">학습 파일 선택</label></p><input id="upload" type="file" accept=".txt,.json"><p id="upload-status" role="status"></p><form method="dialog"><button>닫기</button></form></dialog>
 <script>
@@ -2501,14 +2501,14 @@ function refreshSubmit(){
  $("submit").disabled=!question||finished||transition||(question.format==="spell"?!$("typed").value.trim():selected.length!==question.tokens.length);
 }
 function render(){
- $("me").value=hp;$("cpu").value=op;$("meLabel").textContent="나 · "+hp;$("cpuLabel").textContent=rivals[rival]+" · "+op;$("round").textContent="ROUND "+round;
+ $("me").value=hp;$("cpu").value=op;$("meLabel").textContent="나 · "+hp;$("cpuLabel").textContent=rivals[rival]+" · "+op;$("round").textContent="ROUND "+round+" / 5";
  $("charge").textContent=meter===3?"필살기 READY":"필살기 "+meter+" / 3";
  const live=Boolean(question&&!finished);
  const writing=live&&question.format==="spell";
  document.querySelector(".board").classList.toggle("power",live&&question.special);
  $("type").textContent=finished?"대전 결과":!question?"퀴즈":(question.special?"필살기 · ":"")+formats[question.format];
  const prompts={letters:"글자를 순서대로 눌러 단어를 만드세요.",order:"낱말을 순서대로 눌러 문장을 만드세요.",spell:"한국어 뜻을 보고 영어 단어를 쓰세요.",blank:"빈칸에 들어갈 낱말을 순서대로 고르세요."};
- $("prompt").textContent=finished?(op===0?"승리!":"다시 도전해 보세요!") : !question?"이 설정에 해당하는 문제가 없어요.":prompts[question.format];
+ $("prompt").textContent=finished?(op===0?(round===5?"최종 우승!":"라운드 승리!"):"다시 도전해 보세요!") : !question?"이 설정에 해당하는 문제가 없어요.":prompts[question.format];
  $("clue").textContent=live?question.clue:"";
  $("typed").hidden=!writing;$("typed").readOnly=transition;
  $("answer").hidden=$("choices").hidden=!live||writing;
@@ -2549,7 +2549,7 @@ document.addEventListener("keydown",e=>{
 });
 
 function start(again){
- clearTimeout(animation);previousFormat="";resetMovement();practiceAt=null;rival=(rival+1+Math.floor(Math.random()*2))%3;round=again?round+1:1;
+ clearTimeout(animation);previousFormat="";resetMovement();practiceAt=null;rival=again?(rival+1)%rivals.length:Math.floor(Math.random()*rivals.length);round=again?round+1:1;
  hp=op=100;meter=0;transition=finished=false;used.clear();pose="";$("feedback").textContent="";next();draw();
 }
 function attack(){
@@ -2562,11 +2562,29 @@ function attack(){
  $("feedback").textContent=(correct?(q.special?"필살기 성공! ":"정답! "):"정답은 ")+q.v;
  impactTime=0;pose=correct?(q.special?"power":"hit"):"miss";draw();transition=true;
  finished=op===0||hp===0;render();
- animation=setTimeout(()=>{transition=false;pose="";draw();if(!finished)next();else render();},1250);
+ animation=setTimeout(()=>{transition=false;pose="";draw();if(!finished)next();else{render();roundResult();}},1250);
 }
 $("grade").onchange=()=>{syncUnits();if(!$("intro").open){refreshMatchLabel();start(false);}};
 $("unit").onchange=$("mode").onchange=()=>{if(!$("intro").open){refreshMatchLabel();start(false);}};
-$("start").onclick=()=>start(true);
+function roundResult(){
+ const advance=op===0&&round<5;
+ const winner=op===0?Number($("player").value):rival+2;
+ const ctx=$("result-fighter").getContext("2d");
+ ctx.clearRect(0,0,112,94);
+ if(spriteAtlas.naturalWidth)ctx.drawImage(spriteAtlas,(winner<2?3:2)*112,winner*94,112,94,0,0,112,94);
+ $("result-number").textContent="ROUND "+round+" / 5";
+ $("round-title").textContent=advance?"ROUND CLEAR":op===0?"CHAMPION!":"GAME OVER";
+ $("result-note").textContent=advance?"다음 라이벌 · "+rivals[(rival+1)%rivals.length]:op===0?"다섯 라이벌을 모두 이겼어요!":"여기까지 잘 싸웠어요!";
+ $("result-next").textContent=advance?"다음 라운드":"다시 도전";
+ $("round-art").showModal();
+ function proceed(){
+  clearTimeout(animation);$("round-art").close();start(advance);$("stage").focus();
+ }
+ $("result-next").onclick=proceed;
+ if(advance)animation=setTimeout(proceed,3200);
+}
+$("round-art").oncancel=e=>e.preventDefault();
+$("start").onclick=()=>start(false);
 
 $("hint").onclick=()=>{hinted=true;$("feedback").textContent="힌트 · "+question.v;render();};
 $("submit").onclick=attack;
@@ -2861,7 +2879,7 @@ $("resume").onclick=()=>{
  applySettings(state.settings);
  if(!$("grade").value||!pool().length){$("intro-status").textContent="저장한 단원을 찾을 수 없어요. 새 게임을 시작하세요.";return;}
  clearTimeout(animation);resetMovement();
- hp=state.hp;op=state.op;meter=state.meter;round=state.round;rival=state.rival??0;question=state.question;selected=state.selected;
+ hp=state.hp;op=state.op;meter=state.meter;round=Math.max(1,Math.min(5,Number(state.round)||1));rival=state.rival??0;question=state.question;selected=state.selected;
  $("typed").value=state.typed||"";used=new Set(state.used);previousFormat=state.previousFormat;
  gameStarted=true;finished=transition=false;pose="";$("feedback").textContent="";
  refreshMatchLabel();$("intro").close();render();draw();$("stage").focus();
