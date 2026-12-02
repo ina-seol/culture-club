@@ -16,8 +16,10 @@ const lessonFactory:Program={id:'lesson-factory',title:'수업제작소',descrip
 const snowman:Program={id:'snowman',title:'눈사람 날씨 꾸미기',description:'How’s the weather? 눈사람에게 옷을 입히고 나만의 겨울 엽서를 만들어 공유해요.',url:'https://ina-seol.github.io/culture-club/snowman/'};
 const inkStreet:Program={id:'ink-street',title:'잉크 골목 산책',description:'펜으로 그린 골목을 걸으며 이웃과 영어로 대화해요. 대답할 때마다 집 앞 등불이 켜져요. (3·4학년)',url:'https://ina-seol.github.io/culture-club/ink-street/'};
 const wordSquadron:Program={id:'word-squadron',title:'낱말 비행대',description:'뜻과 소리에 맞는 영어 낱말 비행선을 쏘고, 문장을 순서대로 맞혀요. (3·4학년)',url:'https://ina-seol.github.io/culture-club/word-squadron/'};
-const pinned=[snowman,inkStreet,wordSquadron];
+const streetWordFighter:Program={id:'street-word-fighter',title:'스트리트 워드 파이터',description:'영어 퀴즈로 라이벌과 대전해요. 초등 3–6학년 단원과 교사가 QR로 공유한 자료를 연습할 수 있어요.',url:'https://ina-seol.github.io/culture-club/street-word-fighter/'};
+const pinned=[streetWordFighter,snowman,inkStreet,wordSquadron];
 const covers:Record<string,{category:string;alt:string}>={
+ 'street-word-fighter':{category:'초등 3–6학년 · 영어 격투 퀴즈',alt:'스트리트 워드 파이터 카드. 네온 도심을 배경으로 두 파이터가 마주 서 있어요.'},
  'lesson-factory':{category:'교사 수업 제작 도구',alt:'민트색 작은 공장에서 학습지와 플래시카드, 수업 자료를 만드는 파스텔 일러스트'},
  'diary':{category:cloudMode?'나의 기록 · Google 로그인':'나의 기록 · 로컬 저장',alt:'라벤더 일기장과 연필, 머그잔과 웃는 기분 스티커'},
  'culture':{category:'세계문화 · 영어',alt:'지구와 크리스마스트리, 할로윈 호박, 파이를 담은 명절 스티커'},
